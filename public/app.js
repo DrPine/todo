@@ -234,8 +234,6 @@ async function toggleTodo(id, completed) {
 }
 
 async function deleteTodo(id) {
-  if (!confirm('Are you sure you want to delete this todo?')) return;
-
   try {
     const response = await fetch(`${API_BASE}/todos/${id}`, {
       method: 'DELETE',
@@ -247,6 +245,7 @@ async function deleteTodo(id) {
       return;
     }
 
+    closeEditTodoModal();
     showSuccess('Todo deleted successfully');
     loadTodos();
   } catch (error) {
@@ -254,31 +253,38 @@ async function deleteTodo(id) {
   }
 }
 
-function editTodo(id) {
-  // Find the todo in the DOM and load its data
-  const todoList = document.getElementById('todoList');
-  const todoItem = todoList.querySelector(`[data-id="${id}"]`);
-  
-  if (!todoItem) return;
+async function editTodo(id) {
+  try {
+    // Fetch the todo data from the server
+    const response = await fetch(`${API_BASE}/todos`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
 
-  // Extract todo data from the DOM
-  const titleElement = todoItem.querySelector('.todo-title');
-  const descriptionElement = todoItem.querySelector('.todo-description');
-  const checkbox = todoItem.querySelector('input[type="checkbox"]');
+    if (!response.ok) {
+      showError('todoError', 'Failed to load todo');
+      return;
+    }
 
-  const title = titleElement ? titleElement.textContent : '';
-  const description = descriptionElement ? descriptionElement.textContent : '';
-  const completed = checkbox ? checkbox.checked : false;
+    const todos = await response.json();
+    const todo = todos.find(t => t.id === id);
 
-  // Populate modal
-  document.getElementById('editTodoId').value = id;
-  document.getElementById('editTodoTitle').value = title;
-  document.getElementById('editTodoDescription').value = description;
-  document.getElementById('editTodoCompleted').checked = completed;
-  document.getElementById('editTodoError').classList.remove('show');
+    if (!todo) {
+      showError('todoError', 'Todo not found');
+      return;
+    }
 
-  // Show modal
-  document.getElementById('editTodoModal').style.display = 'block';
+    // Populate modal with fresh data
+    document.getElementById('editTodoId').value = id;
+    document.getElementById('editTodoTitle').value = todo.title;
+    document.getElementById('editTodoDescription').value = todo.description || '';
+    document.getElementById('editTodoCompleted').checked = todo.completed;
+    document.getElementById('editTodoError').classList.remove('show');
+
+    // Show modal
+    document.getElementById('editTodoModal').style.display = 'block';
+  } catch (error) {
+    showError('todoError', 'Failed to open edit modal');
+  }
 }
 
 function closeEditTodoModal() {

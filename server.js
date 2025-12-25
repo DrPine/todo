@@ -76,9 +76,9 @@ app.post('/api/auth/register', async (req, res) => {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    // Validate email format (allow simple usernames like 'admin' for admin user)
+    const emailRegex = /^[a-zA-Z0-9@._\-+]+$/;
+    if (!emailRegex.test(email) || email.length < 3) {
       return res.status(400).json({ error: 'Invalid email format' });
     }
 
@@ -368,8 +368,8 @@ app.post('/api/admin/users', authenticateToken, adminOnly, async (req, res) => {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    const emailRegex = /^[a-zA-Z0-9@._\-+]+$/;
+    if (!emailRegex.test(email) || email.length < 3) {
       return res.status(400).json({ error: 'Invalid email format' });
     }
 

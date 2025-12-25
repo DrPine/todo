@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS todos (
 -- Hash generated from: bcrypt.hash('Test@12345678', 10)
 -- Correct hash: $2a$10$SoE0Aefwr40uioGmBnJLMuEnRZC/uSEDUp/VQXixWzbKvk6UWoSga
 INSERT INTO users (email, password, is_admin) VALUES 
-('admin@localhost', '$2a$10$SoE0Aefwr40uioGmBnJLMuEnRZC/uSEDUp/VQXixWzbKvk6UWoSga', TRUE);
+('admin', '$2a$10$SoE0Aefwr40uioGmBnJLMuEnRZC/uSEDUp/VQXixWzbKvk6UWoSga', TRUE);
 
 -- Insert sample todos for admin
 INSERT INTO todos (user_id, title, description, completed) VALUES
