@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo App</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Auth Container -->
+  <div id="authContainer" class="container auth-section">
+    <div class="auth-box">
+      <h1>Todo List Application</h1>
+      <div class="auth-tabs">
+        <button class="tab-button active" data-tab="login">Login</button>
+        <button class="tab-button" data-tab="register">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginTab" class="tab-content active">
+        <form id="loginForm">
+          <input type="email" placeholder="Email" required id="loginEmail">
+          <input type="password" placeholder="Password" required id="loginPassword">
+          <button type="submit" class="btn btn-primary">Login</button>
+          <div id="loginError" class="error-message"></div>
+        </form>
+        <p class="demo-info">Demo Admin: admin@localhost / Test@12345678</p>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerTab" class="tab-content">
+        <form id="registerForm">
+          <input type="email" placeholder="Email" required id="registerEmail">
+          <input type="password" placeholder="Password (min 12 chars: uppercase, lowercase, number, special)" required id="registerPassword">
+          <button type="submit" class="btn btn-primary">Register</button>
+          <div id="registerError" class="error-message"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Container -->
+  <div id="appContainer" style="display: none;">
+    <nav class="navbar">
+      <h1>Todo List</h1>
+      <div class="navbar-right">
+        <span id="userEmail"></span>
+        <button id="adminBtn" class="btn btn-secondary" style="display: none;">Admin Panel</button>
+        <button id="logoutBtn" class="btn btn-danger">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Todo Page -->
+    <div id="todoPage" class="container app-section">
+      <div class="section">
+        <h2>My Todos</h2>
+        <div class="todo-input-group">
+          <input type="text" id="todoTitle" placeholder="Todo title..." required>
+          <input type="text" id="todoDescription" placeholder="Description (optional)" autocomplete="off">
+          <button id="addTodoBtn" class="btn btn-primary">Add Todo</button>
+        </div>
+        <div id="todoError" class="error-message"></div>
+        <ul id="todoList" class="todo-list"></ul>
+      </div>
+    </div>
+
+    <!-- Admin Panel Page -->
+    <div id="adminPage" class="container app-section">
+      <div class="section">
+        <h2>User Management</h2>
+        <div class="admin-controls">
+          <button id="backToTodosBtn" class="btn btn-secondary">← Back to Todos</button>
+          <button id="showCreateUserBtn" class="btn btn-primary">Create New User</button>
+        </div>
+
+        <!-- Create User Form -->
+        <div id="createUserForm" class="form-group" style="display: none;">
+          <h3>Create New User</h3>
+          <input type="email" id="newUserEmail" placeholder="Email" required>
+          <input type="password" id="newUserPassword" placeholder="Password (min 12 chars: uppercase, lowercase, number, special)" required>
+          <label>
+            <input type="checkbox" id="newUserAdmin"> Make Admin
+          </label>
+          <button id="createUserSubmitBtn" class="btn btn-primary">Create User</button>
+          <button id="cancelCreateUserBtn" class="btn btn-secondary">Cancel</button>
+          <div id="createUserError" class="error-message"></div>
+        </div>
+
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Admin</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Edit Modal -->
+  <div id="editUserModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Edit User</h2>
+      <form id="editUserForm">
+        <input type="hidden" id="editUserId">
+        <input type="email" id="editUserEmail" placeholder="Email" required>
+        <label>
+          <input type="checkbox" id="editUserAdmin"> Admin
+        </label>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <div id="editUserError" class="error-message"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Todo Edit Modal -->
+  <div id="editTodoModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <span class="close" onclick="closeEditTodoModal()">&times;</span>
+      <h2>Edit Todo</h2>
+      <form id="editTodoForm">
+        <input type="hidden" id="editTodoId">
+        <input type="text" id="editTodoTitle" placeholder="Todo title..." required>
+        <input type="text" id="editTodoDescription" placeholder="Description (optional)" autocomplete="off">
+        <label>
+          <input type="checkbox" id="editTodoCompleted"> Completed
+        </label>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeleteTodo()">Delete Todo</button>
+        <div id="editTodoError" class="error-message"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
