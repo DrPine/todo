@@ -2,6 +2,7 @@ services:
   mariadb:
     image: mariadb:11.2
     container_name: mariadb_container
+    restart: always
     ports:
       - "3306:3306"
     environment:
@@ -10,10 +11,10 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME}
     volumes:
-      - mariadb_data:/var/lib/mysql
+      - ./mariadb-data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD}"]
       start_period: 10s
       interval: 10s
       timeout: 5s
@@ -23,6 +24,7 @@ services:
 
   node:
     build: .
+    image: node_todo_app:latest
     container_name: node_todo_app
     ports:
       - "${PORT}:3000"
@@ -40,10 +42,17 @@ services:
       - ./src:/app/src
     networks:
       - todo_network
-
-volumes:
-  mariadb_data:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.node_todo_app.rule=Host(`todo.drpine.solutions`)"
+      - "traefik.http.routers.node_todo_app.entrypoints=https"
+      - "traefik.http.routers.node_todo_app.tls.certresolver=letsencrypt"
+      - "traefik.http.services.node_todo_app.loadbalancer.server.port=3000"
+      - "traefik.docker.network=proxy"
 
 networks:
   todo_network:
     driver: bridge
+  proxy:
+    external: true

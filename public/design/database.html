@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Database Design - Todo List App Documentation</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/design/design-styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="doc-navbar">
+    <h1>Todo List Documentation</h1>
+    <div class="navbar-buttons">
+      <button onclick="window.location.href='/'" title="Go to home page">← Home</button>
+      <button onclick="window.location.href='/design.html'" title="View overview">Overview</button>
+      <button onclick="window.location.href='/design.html'" title="Current page" class="current-page">📄 Database Design</button>
+    </div>
+  </nav>
+
+  <button class="mobile-menu-toggle">☰</button>
+
+  <div class="doc-container">
+    <aside class="doc-sidebar">
+      <div class="sidebar-header">
+        <h2>Documentation</h2>
+        <a href="/" class="back-link">← Back to App</a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Getting Started</div>
+          <ul class="nav-links">
+            <li><a href="/design.html">Overview</a></li>
+            <li><a href="/design/docker.html">Docker & Deployment</a></li>
+            <li><a href="/design/configuration.html">Configuration Files</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Backend</div>
+          <ul class="nav-links">
+            <li><a href="/design/database.html">Database Design</a></li>
+            <li><a href="/design/backend.html">Backend Architecture</a></li>
+            <li><a href="/design/auth.html">Authentication & Security</a></li>
+            <li><a href="/design/api.html">API Reference</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Frontend</div>
+          <ul class="nav-links">
+            <li><a href="/design/frontend.html">Frontend Architecture</a></li>
+            <li><a href="/design/styling.html">Styling & UI Design</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Guides</div>
+          <ul class="nav-links">
+            <li><a href="/design/development.html">Development Guide</a></li>
+            <li><a href="/design/user-guide.html">User Guide</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="doc-main">
+      <header class="doc-header">
+        <h1>Database Design</h1>
+        <p class="subtitle">MariaDB Schema, Tables, Relationships, and Queries</p>
+      </header>
+
+      <div class="doc-content">
+        <!-- Overview -->
+        <section id="overview">
+          <h2>Database Overview</h2>
+          <p>
+            The Todo List application uses <strong>MariaDB 11.2</strong>, a high-performance fork of MySQL.
+            The database schema is simple yet robust, consisting of two main tables with a foreign key relationship.
+          </p>
+
+          <div class="info-box info">
+            <div class="info-box-title">Why MariaDB?</div>
+            <ul>
+              <li>Fully compatible with MySQL but with performance improvements</li>
+              <li>Open-source with active development community</li>
+              <li>Better performance for modern workloads</li>
+              <li>Enhanced security features</li>
+              <li>Excellent Docker support</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Schema Diagram -->
+        <section id="schema">
+          <h2>Database Schema</h2>
+          <p>The database consists of two tables with a one-to-many relationship:</p>
+
+          <div class="schema-tables">
+            <div class="schema-table">
+              <div class="table-header">users</div>
+              <div class="table-row primary-key">
+                <span class="field-name">id</span>
+                <span class="field-type">Int</span>
+                <span class="field-badge pk">PK</span>
+              </div>
+              <div class="table-row unique-field">
+                <span class="field-name">username</span>
+                <span class="field-type">String</span>
+                <span class="field-badge unique">UNIQUE</span>
+              </div>
+              <div class="table-row unique-field">
+                <span class="field-name">email</span>
+                <span class="field-type">String</span>
+                <span class="field-badge unique">UNIQUE</span>
+              </div>
+              <div class="table-row">
+                <span class="field-name">password</span>
+                <span class="field-type">String</span>
+              </div>
+              <div class="table-row">
+                <span class="field-name">is_admin</span>
+                <span class="field-type">Boolean</span>
+              </div>
+              <div class="table-row">
+                <span class="field-name">created_at</span>
+                <span class="field-type">Timestamp</span>
+              </div>
+              <div class="table-row">
+                <span class="field-name">updated_at</span>
+                <span class="field-type">Timestamp</span>
+              </div>
+            </div>
+
+            <div class="relationship-arrow">
+              <div class="arrow-line"></div>
+              <div class="arrow-label">1:N</div>
+            </div>
+
+            <div class="schema-table">
+              <div class="table-header">todos</div>
+              <div class="table-row primary-key">
+                <span class="field-name">id</span>
+                <span class="field-type">Int</span>
+                <span class="field-badge pk">PK</span>
+              </div>
+              <div class="table-row foreign-key">
+                <span class="field-name">user_id</span>
+                <span class="field-type">Int</span>
+                <span class="field-badge fk">FK → users.id</span>
+              </div>
+              <div class="table-row">
+                <span class="field-name">title</span>
+                <span class="field-type">String</span>
+              </div>
+              <div class="table-row">
+                <span class="field-name">description</span>
+                <span class="field-type">Text</span>
+              </div>
+              <div class="table-row">
+                <span class="field-name">completed</span>
+                <span class="field-type">Boolean</span>
+              </div>
+              <div class="table-row">
+                <span class="field-name">created_at</span>
+                <span class="field-type">Timestamp</span>
+              </div>
+              <div class="table-row">
+                <span class="field-name">updated_at</span>
+                <span class="field-type">Timestamp</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="schema-notes">
+            <p><strong>Relationship:</strong> One user can have many todos (1:N)</p>
+            <p><strong>Cascade Delete:</strong> When a user is deleted, all their todos are automatically deleted</p>
+          </div>
+        </section>
+
+        <!-- Users Table -->
+        <section id="users-table">
+          <h2>Users Table</h2>
+          <p>
+            The <code>users</code> table stores user authentication and profile information.
+          </p>
+
+          <h3>Table Definition</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">sql</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-sql"><code class="language-sql">CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(255) NOT NULL UNIQUE,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  is_admin BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+</code></pre>
+          </div>
+
+          <h3>Column Details</h3>
+          <table class="schema-table">
+            <thead>
+              <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Constraints</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>id</strong></td>
+                <td>INT</td>
+                <td>PRIMARY KEY, AUTO_INCREMENT</td>
+                <td>Unique identifier for each user</td>
+              </tr>
+              <tr>
+                <td><strong>username</strong></td>
+                <td>VARCHAR(255)</td>
+                <td>NOT NULL, UNIQUE</td>
+                <td>User's unique username (alphanumeric, underscore, hyphen)</td>
+              </tr>
+              <tr>
+                <td><strong>email</strong></td>
+                <td>VARCHAR(255)</td>
+                <td>NOT NULL, UNIQUE</td>
+                <td>User's unique email address</td>
+              </tr>
+              <tr>
+                <td><strong>password</strong></td>
+                <td>VARCHAR(255)</td>
+                <td>NOT NULL</td>
+                <td>Bcrypt-hashed password (60 characters)</td>
+              </tr>
+              <tr>
+                <td><strong>is_admin</strong></td>
+                <td>BOOLEAN</td>
+                <td>DEFAULT FALSE</td>
+                <td>Admin role flag</td>
+              </tr>
+              <tr>
+                <td><strong>created_at</strong></td>
+                <td>TIMESTAMP</td>
+                <td>DEFAULT CURRENT_TIMESTAMP</td>
+                <td>Account creation timestamp</td>
+              </tr>
+              <tr>
+                <td><strong>updated_at</strong></td>
+                <td>TIMESTAMP</td>
+                <td>DEFAULT CURRENT_TIMESTAMP ON UPDATE</td>
+                <td>Last modification timestamp</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="info-box warning">
+            <div class="info-box-title">Security Notes</div>
+            <ul>
+              <li>Passwords are never stored in plain text</li>
+              <li>Bcrypt hashing with salt rounds of 10</li>
+              <li>Email and username must be unique to prevent duplicates</li>
+              <li>Admin flag controls access to administrative features</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Todos Table -->
+        <section id="todos-table">
+          <h2>Todos Table</h2>
+          <p>
+            The <code>todos</code> table stores todo items for each user.
+          </p>
+
+          <h3>Table Definition</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">sql</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-sql"><code class="language-sql">CREATE TABLE IF NOT EXISTS todos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  completed BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+</code></pre>
+          </div>
+
+          <h3>Column Details</h3>
+          <table class="schema-table">
+            <thead>
+              <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Constraints</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>id</strong></td>
+                <td>INT</td>
+                <td>PRIMARY KEY, AUTO_INCREMENT</td>
+                <td>Unique identifier for each todo</td>
+              </tr>
+              <tr>
+                <td><strong>user_id</strong></td>
+                <td>INT</td>
+                <td>NOT NULL, FOREIGN KEY</td>
+                <td>Reference to the owning user</td>
+              </tr>
+              <tr>
+                <td><strong>title</strong></td>
+                <td>VARCHAR(255)</td>
+                <td>NOT NULL</td>
+                <td>Todo title/summary (required)</td>
+              </tr>
+              <tr>
+                <td><strong>description</strong></td>
+                <td>TEXT</td>
+                <td>NULL</td>
+                <td>Optional detailed description</td>
+              </tr>
+              <tr>
+                <td><strong>completed</strong></td>
+                <td>BOOLEAN</td>
+                <td>DEFAULT FALSE</td>
+                <td>Completion status</td>
+              </tr>
+              <tr>
+                <td><strong>created_at</strong></td>
+                <td>TIMESTAMP</td>
+                <td>DEFAULT CURRENT_TIMESTAMP</td>
+                <td>Todo creation timestamp</td>
+              </tr>
+              <tr>
+                <td><strong>updated_at</strong></td>
+                <td>TIMESTAMP</td>
+                <td>DEFAULT CURRENT_TIMESTAMP ON UPDATE</td>
+                <td>Last modification timestamp</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Foreign Key Relationship</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">sql</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-sql"><code class="language-sql">FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+</code></pre>
+          </div>
+
+          <div class="info-box info">
+            <div class="info-box-title">Cascade Delete Behavior</div>
+            <p>
+              The <code>ON DELETE CASCADE</code> constraint ensures that when a user is deleted,
+              all of their todos are automatically deleted as well. This maintains referential integrity
+              and prevents orphaned todo records.
+            </p>
+          </div>
+        </section>
+
+        <!-- Connection Pooling -->
+        <section id="connection-pool">
+          <h2>Database Connection Pooling</h2>
+          <p>
+            The application uses connection pooling for efficient database access and better performance.
+          </p>
+
+          <h3>Pool Configuration</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  port: process.env.DB_PORT || 3306,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
+});
+</code></pre>
+          </div>
+
+          <h3>Pool Settings Explained</h3>
+          <ul>
+            <li><strong>connectionLimit: 10</strong> - Maximum of 10 concurrent database connections</li>
+            <li><strong>waitForConnections: true</strong> - Queue requests when all connections are in use</li>
+            <li><strong>queueLimit: 0</strong> - Unlimited queue size (no request rejection)</li>
+          </ul>
+
+          <h3>Using Connections</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// Get connection from pool
+const connection = await pool.getConnection();
+
+try {
+  // Execute query
+  const [rows] = await connection.query('SELECT * FROM users WHERE id = ?', [userId]);
+
+  // Process results
+  return rows;
+} finally {
+  // Always release connection back to pool
+  connection.release();
+}
+</code></pre>
+          </div>
+
+          <div class="info-box success">
+            <div class="info-box-title">Connection Pool Benefits</div>
+            <ul>
+              <li>Reuses existing connections instead of creating new ones</li>
+              <li>Reduces connection overhead and latency</li>
+              <li>Handles concurrent requests efficiently</li>
+              <li>Automatically manages connection lifecycle</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Common Queries -->
+        <section id="queries">
+          <h2>Common Database Queries</h2>
+
+          <h3>User Queries</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">sql</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-sql"><code class="language-sql">-- Find user by email or username
+SELECT id, username, email, password, is_admin
+FROM users
+WHERE email = ? OR username = ?;
+
+-- Check if user exists
+SELECT id FROM users WHERE email = ? OR username = ?;
+
+-- Create new user
+INSERT INTO users (username, email, password, is_admin)
+VALUES (?, ?, ?, FALSE);
+
+-- Update user
+UPDATE users SET email = ?, is_admin = ? WHERE id = ?;
+
+-- Delete user (cascades to todos)
+DELETE FROM users WHERE id = ?;
+</code></pre>
+          </div>
+
+          <h3>Todo Queries</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">sql</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-sql"><code class="language-sql">-- Get all todos for a user (ordered by newest first)
+SELECT * FROM todos
+WHERE user_id = ?
+ORDER BY created_at DESC;
+
+-- Get specific todo with ownership check
+SELECT * FROM todos
+WHERE id = ? AND user_id = ?;
+
+-- Create new todo
+INSERT INTO todos (user_id, title, description)
+VALUES (?, ?, ?);
+
+-- Update todo (dynamic based on provided fields)
+UPDATE todos
+SET title = ?, description = ?, completed = ?
+WHERE id = ?;
+
+-- Verify todo ownership before update/delete
+SELECT user_id FROM todos WHERE id = ?;
+
+-- Delete todo
+DELETE FROM todos WHERE id = ?;
+</code></pre>
+          </div>
+
+          <div class="info-box warning">
+            <div class="info-box-title">Security: Parameterized Queries</div>
+            <p>
+              All queries use parameterized statements (the <code>?</code> placeholders) to prevent SQL injection attacks.
+              User input is never directly concatenated into SQL queries.
+            </p>
+          </div>
+        </section>
+
+        <!-- Data Validation -->
+        <section id="validation">
+          <h2>Data Validation</h2>
+          <p>
+            Validation occurs at multiple levels: application layer, database constraints, and client-side.
+          </p>
+
+          <h3>Application-Level Validation</h3>
+          <ul>
+            <li><strong>Email format</strong>: Regex pattern <code>/^[^\s@]+@[^\s@]+\.[^\s@]+$/</code></li>
+            <li><strong>Username</strong>: Alphanumeric with underscore/hyphen, min 3 characters</li>
+            <li><strong>Password strength</strong>: Min 8 chars, uppercase, lowercase, number, special character</li>
+            <li><strong>Todo title</strong>: Required, non-empty string</li>
+          </ul>
+
+          <h3>Database Constraints</h3>
+          <ul>
+            <li><strong>NOT NULL</strong>: Prevents empty critical fields</li>
+            <li><strong>UNIQUE</strong>: Ensures email and username uniqueness</li>
+            <li><strong>FOREIGN KEY</strong>: Maintains referential integrity</li>
+            <li><strong>DEFAULT values</strong>: Provides sensible defaults (is_admin=FALSE, completed=FALSE)</li>
+          </ul>
+        </section>
+
+        <!-- Indexing -->
+        <section id="indexing">
+          <h2>Indexing Strategy</h2>
+          <p>
+            The database uses several indexes to optimize query performance:
+          </p>
+
+          <h3>Automatic Indexes</h3>
+          <ul>
+            <li><strong>PRIMARY KEY</strong> on <code>users.id</code> and <code>todos.id</code></li>
+            <li><strong>UNIQUE INDEX</strong> on <code>users.email</code> and <code>users.username</code></li>
+            <li><strong>INDEX</strong> on <code>todos.user_id</code> (foreign key)</li>
+          </ul>
+
+          <div class="info-box info">
+            <div class="info-box-title">Why These Indexes?</div>
+            <ul>
+              <li>Primary keys enable fast lookups by ID</li>
+              <li>Unique indexes speed up login queries and prevent duplicates</li>
+              <li>Foreign key index accelerates joins and user-specific todo queries</li>
+            </ul>
+          </div>
+
+          <h3>Query Performance</h3>
+          <p>Common queries and their index usage:</p>
+          <ul>
+            <li><strong>Login</strong>: Uses unique index on email/username</li>
+            <li><strong>Get todos</strong>: Uses index on user_id</li>
+            <li><strong>Get specific todo</strong>: Uses primary key on id</li>
+          </ul>
+        </section>
+
+        <!-- Initialization -->
+        <section id="initialization">
+          <h2>Database Initialization</h2>
+          <p>
+            The database is initialized automatically when Docker containers start.
+          </p>
+
+          <h3>init.sql File</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">sql</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-sql"><code class="language-sql">-- Initialize todo database
+
+-- Create users table
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(255) NOT NULL UNIQUE,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  is_admin BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- Create todos table
+CREATE TABLE IF NOT EXISTS todos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  completed BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Admin user will be created by server.js on startup
+</code></pre>
+          </div>
+
+          <h3>Default Admin User</h3>
+          <p>
+            The default admin user is created programmatically by the Node.js server on startup
+            if no admin exists. This allows dynamic password management via environment variables.
+          </p>
+
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// Check if admin user exists
+const [adminUsers] = await connection.query(
+  'SELECT id FROM users WHERE is_admin = TRUE LIMIT 1'
+);
+
+if (adminUsers.length === 0) {
+  // Create admin from environment variables
+  const adminUsername = process.env.DEFAULT_ADMIN_USERNAME || 'admin';
+  const adminPassword = process.env.DEFAULT_ADMIN_PASSWORD || 'Admin@2025Security';
+  const adminEmail = `${adminUsername}@localhost`;
+
+  const hashedPassword = await bcrypt.hash(adminPassword, 10);
+
+  await connection.query(
+    'INSERT INTO users (username, email, password, is_admin) VALUES (?, ?, ?, TRUE)',
+    [adminUsername, adminEmail, hashedPassword]
+  );
+}
+</code></pre>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="/design/design-scripts.js"></script>
+</body>
+</html>

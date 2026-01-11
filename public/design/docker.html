@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docker & Deployment - Todo List App Documentation</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/design/design-styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="doc-navbar">
+    <h1>Todo List Documentation</h1>
+    <div class="navbar-buttons">
+      <button onclick="window.location.href='/'" title="Go to home page">← Home</button>
+      <button onclick="window.location.href='/design.html'" title="View overview">Overview</button>
+      <button onclick="window.location.href='/design.html'" title="Current page" class="current-page">📄 Docker & Deployment</button>
+    </div>
+  </nav>
+
+  <button class="mobile-menu-toggle">☰</button>
+
+  <div class="doc-container">
+    <aside class="doc-sidebar">
+      <div class="sidebar-header">
+        <h2>Documentation</h2>
+        <a href="/" class="back-link">← Back to App</a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Getting Started</div>
+          <ul class="nav-links">
+            <li><a href="/design.html">Overview</a></li>
+            <li><a href="/design/docker.html">Docker & Deployment</a></li>
+            <li><a href="/design/configuration.html">Configuration Files</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Backend</div>
+          <ul class="nav-links">
+            <li><a href="/design/database.html">Database Design</a></li>
+            <li><a href="/design/backend.html">Backend Architecture</a></li>
+            <li><a href="/design/auth.html">Authentication & Security</a></li>
+            <li><a href="/design/api.html">API Reference</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Frontend</div>
+          <ul class="nav-links">
+            <li><a href="/design/frontend.html">Frontend Architecture</a></li>
+            <li><a href="/design/styling.html">Styling & UI Design</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Guides</div>
+          <ul class="nav-links">
+            <li><a href="/design/development.html">Development Guide</a></li>
+            <li><a href="/design/user-guide.html">User Guide</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="doc-main">
+      <header class="doc-header">
+        <div class="breadcrumb">
+          <a href="/design.html">Documentation</a> / Docker & Deployment
+        </div>
+        <h1>Docker & Deployment</h1>
+        <p class="subtitle">Container configuration, orchestration, and deployment strategies</p>
+      </header>
+
+      <div class="doc-content">
+        <!-- Introduction -->
+        <section id="introduction">
+          <h2>Introduction</h2>
+          <p>
+            This application uses Docker for containerization and Docker Compose for orchestrating multiple services.
+            The setup includes two main containers: a Node.js application server and a MariaDB database server.
+          </p>
+
+          <div class="info-box info">
+            <div class="info-box-title">Why Docker?</div>
+            <p>
+              Docker provides consistent environments across development and production, simplifies deployment,
+              isolates dependencies, and enables easy scaling. The multi-container architecture separates concerns
+              and allows independent service management.
+            </p>
+          </div>
+        </section>
+
+        <!-- Dockerfile -->
+        <section id="dockerfile">
+          <h2>Dockerfile</h2>
+          <p>
+            The Dockerfile defines how the Node.js application container is built. It uses a multi-stage approach
+            optimized for production deployment with minimal image size.
+          </p>
+
+          <h3>Complete Dockerfile</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">Dockerfile</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-docker"><code class="language-docker">FROM public.ecr.aws/docker/library/node:18-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm install --omit=dev
+
+COPY . .
+
+EXPOSE 3000
+
+CMD ["node", "server.js"]
+</code></pre>
+          </div>
+
+          <h3>Line-by-Line Explanation</h3>
+
+          <div class="collapsible open" data-section-id="dockerfile-base">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Base Image Selection</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">Dockerfile - Line 1</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-docker"><code class="language-docker">FROM public.ecr.aws/docker/library/node:18-alpine
+</code></pre>
+                </div>
+                <p><strong>Purpose:</strong> Specifies the base image for the container.</p>
+                <ul>
+                  <li><code>public.ecr.aws/docker/library/node:18-alpine</code> - Official Node.js 18 image from AWS ECR</li>
+                  <li><code>alpine</code> - Ultra-lightweight Linux distribution (~5MB base size)</li>
+                  <li>Node.js 18 provides LTS (Long Term Support) with modern JavaScript features</li>
+                  <li>Alpine variant reduces final image size from ~900MB to ~150MB</li>
+                </ul>
+                <div class="info-box success">
+                  <div class="info-box-title">Performance Benefit</div>
+                  <p>Alpine images are 95% smaller than full Debian images, resulting in faster downloads, deploys, and startup times.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible open" data-section-id="dockerfile-workdir">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Working Directory</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">Dockerfile - Line 3</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-docker"><code class="language-docker">WORKDIR /app
+</code></pre>
+                </div>
+                <p><strong>Purpose:</strong> Sets the working directory inside the container.</p>
+                <ul>
+                  <li>All subsequent commands execute from <code>/app</code></li>
+                  <li>Creates the directory if it doesn't exist</li>
+                  <li>Organizes application files in a predictable location</li>
+                  <li>Simplifies volume mounts and file references</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible open" data-section-id="dockerfile-deps">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Dependency Installation</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">Dockerfile - Lines 5-7</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-docker"><code class="language-docker">COPY package*.json ./
+
+RUN npm install --omit=dev
+</code></pre>
+                </div>
+                <p><strong>Purpose:</strong> Installs Node.js dependencies efficiently.</p>
+                <ul>
+                  <li><code>COPY package*.json ./</code> - Copies package.json and package-lock.json</li>
+                  <li>Copying package files <strong>before</strong> source code leverages Docker layer caching</li>
+                  <li><code>npm install --omit=dev</code> - Installs only production dependencies</li>
+                  <li>Excludes devDependencies (nodemon, etc.) reducing image size by ~30%</li>
+                  <li>package-lock.json ensures reproducible builds with exact versions</li>
+                </ul>
+                <div class="info-box info">
+                  <div class="info-box-title">Layer Caching Optimization</div>
+                  <p>
+                    By copying package.json separately from source code, Docker caches the npm install layer.
+                    This means subsequent builds skip re-installing dependencies unless package.json changes,
+                    dramatically reducing build times from minutes to seconds.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible open" data-section-id="dockerfile-copy">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Copy Application Code</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">Dockerfile - Line 9</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-docker"><code class="language-docker">COPY . .
+</code></pre>
+                </div>
+                <p><strong>Purpose:</strong> Copies all application source code into the container.</p>
+                <ul>
+                  <li>First <code>.</code> - Source (current directory on host)</li>
+                  <li>Second <code>.</code> - Destination (<code>/app</code> in container)</li>
+                  <li>Respects <code>.dockerignore</code> - excludes node_modules, .git, etc.</li>
+                  <li>Includes server.js, public/, init.sql, and all application files</li>
+                </ul>
+                <div class="info-box warning">
+                  <div class="info-box-title">Important Note</div>
+                  <p>
+                    This comes <strong>after</strong> npm install to maximize cache efficiency.
+                    Source code changes frequently, but dependencies rarely do.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible" data-section-id="dockerfile-expose">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Port Exposure</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">Dockerfile - Line 11</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-docker"><code class="language-docker">EXPOSE 3000
+</code></pre>
+                </div>
+                <p><strong>Purpose:</strong> Documents which port the application listens on.</p>
+                <ul>
+                  <li>Informational directive - doesn't actually publish the port</li>
+                  <li>Port 3000 is where Express server listens (defined in server.js)</li>
+                  <li>Actual port mapping happens in docker-compose.yaml</li>
+                  <li>Helps tools and developers understand container networking</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible" data-section-id="dockerfile-cmd">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Startup Command</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">Dockerfile - Line 13</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-docker"><code class="language-docker">CMD ["node", "server.js"]
+</code></pre>
+                </div>
+                <p><strong>Purpose:</strong> Defines the default command to run when container starts.</p>
+                <ul>
+                  <li><code>["node", "server.js"]</code> - Exec form (preferred over shell form)</li>
+                  <li>Runs <code>node server.js</code> directly without shell wrapper</li>
+                  <li>Enables proper signal handling (SIGTERM, SIGINT)</li>
+                  <li>server.js is the Express application entry point</li>
+                  <li>Can be overridden in docker-compose.yaml if needed</li>
+                </ul>
+                <div class="info-box success">
+                  <div class="info-box-title">Production Ready</div>
+                  <p>
+                    Using <code>node</code> directly (not <code>npm start</code>) avoids unnecessary npm wrapper overhead
+                    and ensures PID 1 is the Node process for proper signal handling.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Docker Compose -->
+        <section id="docker-compose">
+          <h2>Docker Compose</h2>
+          <p>
+            Docker Compose orchestrates multiple containers, defining services, networks, and volumes in a single
+            configuration file. This setup manages both the MariaDB database and Node.js application containers.
+          </p>
+
+          <h3>Complete docker-compose.yaml</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">docker-compose.yaml</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-yaml"><code class="language-yaml">services:
+  mariadb:
+    image: mariadb:11.2
+    container_name: mariadb_container
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - todo_network
+
+  node:
+    build: .
+    image: node_todo_app:latest
+    container_name: node_todo_app
+    ports:
+      - "${PORT}:3000"
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      DB_HOST: mariadb
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_PORT: ${DB_PORT}
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+    networks:
+      - todo_network
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.node_todo_app.rule=Host(`todo.drpine.solutions`)"
+      - "traefik.http.routers.node_todo_app.entrypoints=https"
+      - "traefik.http.routers.node_todo_app.tls.certresolver=letsencrypt"
+      - "traefik.http.services.node_todo_app.loadbalancer.server.port=3000"
+      - "traefik.docker.network=proxy"
+
+volumes:
+  mariadb_data:
+
+networks:
+  todo_network:
+    driver: bridge
+  proxy:
+    external: true
+</code></pre>
+          </div>
+
+          <h3>MariaDB Service</h3>
+
+          <div class="collapsible open" data-section-id="mariadb-basic">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Basic Configuration</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">yaml</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-yaml"><code class="language-yaml">mariadb:
+  image: mariadb:11.2
+  container_name: mariadb_container
+  ports:
+    - "3306:3306"
+</code></pre>
+                </div>
+                <ul>
+                  <li><code>image: mariadb:11.2</code> - Uses official MariaDB version 11.2 (latest stable LTS)</li>
+                  <li><code>container_name</code> - Fixed container name for easy reference</li>
+                  <li><code>ports: "3306:3306"</code> - Maps host port 3306 to container port 3306</li>
+                  <li>Port mapping allows external database clients to connect for debugging</li>
+                  <li>Internal services use service name <code>mariadb</code> instead of localhost</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible open" data-section-id="mariadb-env">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Environment Variables</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">yaml</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-yaml"><code class="language-yaml">environment:
+  MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+  MYSQL_USER: ${DB_USER}
+  MYSQL_PASSWORD: ${DB_PASSWORD}
+  MYSQL_DATABASE: ${DB_NAME}
+</code></pre>
+                </div>
+                <p><strong>Purpose:</strong> Configures MariaDB on first startup.</p>
+                <ul>
+                  <li><code>MYSQL_ROOT_PASSWORD</code> - Sets root user password (from .env)</li>
+                  <li><code>MYSQL_USER</code> - Creates application user (todouser)</li>
+                  <li><code>MYSQL_PASSWORD</code> - Sets application user password</li>
+                  <li><code>MYSQL_DATABASE</code> - Creates database automatically (todo_db)</li>
+                  <li><code>${VAR}</code> syntax reads from .env file</li>
+                </ul>
+                <div class="info-box warning">
+                  <div class="info-box-title">Security Note</div>
+                  <p>
+                    These variables are only used during initial database creation. Changing them later
+                    won't update existing databases. To reset, delete the volume: <code>docker-compose down -v</code>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible open" data-section-id="mariadb-volumes">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Volumes & Persistence</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">yaml</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-yaml"><code class="language-yaml">volumes:
+  - mariadb_data:/var/lib/mysql
+  - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+</code></pre>
+                </div>
+                <p><strong>Purpose:</strong> Persists database data and provides initialization script.</p>
+
+                <h4>Data Volume: <code>mariadb_data:/var/lib/mysql</code></h4>
+                <ul>
+                  <li>Named volume <code>mariadb_data</code> stores all database files</li>
+                  <li>Persists across container restarts and rebuilds</li>
+                  <li><code>/var/lib/mysql</code> is MariaDB's default data directory</li>
+                  <li>Volume survives <code>docker-compose down</code> (unless using -v flag)</li>
+                </ul>
+
+                <h4>Init Script: <code>./init.sql:/docker-entrypoint-initdb.d/init.sql</code></h4>
+                <ul>
+                  <li>Bind mount maps local init.sql to container's initialization directory</li>
+                  <li>MariaDB automatically runs scripts in <code>/docker-entrypoint-initdb.d/</code> on first start</li>
+                  <li>Creates users and todos tables</li>
+                  <li>Only executes once - subsequent starts skip initialization</li>
+                </ul>
+
+                <div class="info-box info">
+                  <div class="info-box-title">Fresh Start</div>
+                  <p>
+                    To reinitialize the database: <code>docker-compose down -v && docker-compose up --build</code>
+                    This removes volumes and re-runs init.sql.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible" data-section-id="mariadb-health">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Health Checks</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">yaml</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-yaml"><code class="language-yaml">healthcheck:
+  test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+  start_period: 10s
+  interval: 10s
+  timeout: 5s
+  retries: 3
+</code></pre>
+                </div>
+                <p><strong>Purpose:</strong> Ensures database is fully ready before starting dependent services.</p>
+                <ul>
+                  <li><code>test</code> - Runs MariaDB's built-in healthcheck script</li>
+                  <li><code>--connect</code> - Verifies MySQL server accepts connections</li>
+                  <li><code>--innodb_initialized</code> - Ensures InnoDB engine is ready</li>
+                  <li><code>start_period: 10s</code> - Grace period before health checks start</li>
+                  <li><code>interval: 10s</code> - Check every 10 seconds</li>
+                  <li><code>timeout: 5s</code> - Each check must complete within 5 seconds</li>
+                  <li><code>retries: 3</code> - Must fail 3 times before marked unhealthy</li>
+                </ul>
+                <div class="info-box success">
+                  <div class="info-box-title">Why This Matters</div>
+                  <p>
+                    The Node.js app uses <code>depends_on: mariadb: condition: service_healthy</code>, so it won't
+                    start until MariaDB passes health checks. This prevents "connection refused" errors during startup.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3>Node.js Application Service</h3>
+
+          <div class="collapsible open" data-section-id="node-build">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Build Configuration</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">yaml</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-yaml"><code class="language-yaml">node:
+  build: .
+  image: node_todo_app:latest
+  container_name: node_todo_app
+  ports:
+    - "${PORT}:3000"
+</code></pre>
+                </div>
+                <ul>
+                  <li><code>build: .</code> - Builds image from Dockerfile in current directory</li>
+                  <li><code>image: node_todo_app:latest</code> - Tags built image for reuse</li>
+                  <li><code>container_name</code> - Fixed name for easy management</li>
+                  <li><code>ports: "${PORT}:3000"</code> - Maps .env PORT variable to container port 3000</li>
+                  <li>Default PORT is 3000, but can be customized in .env</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible open" data-section-id="node-env">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Environment Variables</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">yaml</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-yaml"><code class="language-yaml">environment:
+  NODE_ENV: ${NODE_ENV}
+  DB_HOST: mariadb
+  DB_USER: ${DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD}
+  DB_NAME: ${DB_NAME}
+  DB_PORT: ${DB_PORT}
+</code></pre>
+                </div>
+                <p><strong>Critical Configuration:</strong></p>
+                <ul>
+                  <li><code>DB_HOST: mariadb</code> - Uses service name for internal DNS resolution</li>
+                  <li>Container networking resolves <code>mariadb</code> to correct IP automatically</li>
+                  <li>Other DB variables from .env file (user, password, database name)</li>
+                  <li>NODE_ENV controls development vs production mode</li>
+                  <li>Additional env vars like JWT_SECRET also loaded by dotenv in server.js</li>
+                </ul>
+                <div class="info-box warning">
+                  <div class="info-box-title">Important</div>
+                  <p>
+                    <code>DB_HOST</code> must match the MariaDB service name (<code>mariadb</code>).
+                    Using <code>localhost</code> won't work because each container has its own localhost.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible open" data-section-id="node-depends">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Service Dependencies</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">yaml</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-yaml"><code class="language-yaml">depends_on:
+  mariadb:
+    condition: service_healthy
+</code></pre>
+                </div>
+                <p><strong>Purpose:</strong> Controls startup order and readiness.</p>
+                <ul>
+                  <li>Node app waits for MariaDB to become <strong>healthy</strong>, not just started</li>
+                  <li><code>service_healthy</code> means healthcheck must pass</li>
+                  <li>Prevents "ECONNREFUSED" errors during startup</li>
+                  <li>Ensures database is fully initialized before app connects</li>
+                  <li>Automatic retry if database restarts</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible" data-section-id="node-volumes">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Development Volume Mount</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">yaml</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-yaml"><code class="language-yaml">volumes:
+  - ./src:/app/src
+</code></pre>
+                </div>
+                <p><strong>Purpose:</strong> Development hot-reload (requires nodemon).</p>
+                <ul>
+                  <li>Bind mounts local <code>./src</code> to container <code>/app/src</code></li>
+                  <li>Changes to source files reflect immediately in container</li>
+                  <li>Works with nodemon for automatic restart on file changes</li>
+                  <li>Remove this volume mount in production for security</li>
+                </ul>
+                <div class="info-box info">
+                  <div class="info-box-title">Note</div>
+                  <p>
+                    Since this project doesn't have a <code>src/</code> directory (code is in root),
+                    this volume mount doesn't affect the current setup. It's a placeholder for future organization.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible open" data-section-id="node-networks">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Network Configuration</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">yaml</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-yaml"><code class="language-yaml">networks:
+  - todo_network
+  - proxy
+</code></pre>
+                </div>
+                <p><strong>Two Network Setup:</strong></p>
+
+                <h4>todo_network (Internal)</h4>
+                <ul>
+                  <li>Private bridge network for app ↔ database communication</li>
+                  <li>Isolates traffic from external networks</li>
+                  <li>Both mariadb and node services connected</li>
+                  <li>Enables service name DNS resolution</li>
+                </ul>
+
+                <h4>proxy (External)</h4>
+                <ul>
+                  <li>Connects to Traefik reverse proxy</li>
+                  <li>Enables external HTTP/HTTPS access</li>
+                  <li>Marked as <code>external: true</code> - must be created separately</li>
+                  <li>Only Node app needs this network (database stays internal)</li>
+                </ul>
+
+                <div class="info-box success">
+                  <div class="info-box-title">Security Benefit</div>
+                  <p>
+                    Database is only accessible via todo_network, not exposed to external proxy network.
+                    This prevents direct database access from the internet.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible open" data-section-id="traefik">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Traefik Labels (Reverse Proxy)</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <div class="code-block-wrapper">
+                  <div class="code-block-header">
+                    <span class="code-language">yaml</span>
+                    <button class="copy-button">Copy</button>
+                  </div>
+                  <pre class="language-yaml"><code class="language-yaml">labels:
+  - "traefik.enable=true"
+  - "traefik.http.routers.node_todo_app.rule=Host(`todo.drpine.solutions`)"
+  - "traefik.http.routers.node_todo_app.entrypoints=https"
+  - "traefik.http.routers.node_todo_app.tls.certresolver=letsencrypt"
+  - "traefik.http.services.node_todo_app.loadbalancer.server.port=3000"
+  - "traefik.docker.network=proxy"
+</code></pre>
+                </div>
+                <p><strong>Traefik Configuration via Labels:</strong></p>
+
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Label</th>
+                      <th>Purpose</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>traefik.enable=true</code></td>
+                      <td>Tells Traefik to route traffic to this container</td>
+                    </tr>
+                    <tr>
+                      <td><code>Host(`todo.drpine.solutions`)</code></td>
+                      <td>Routes requests with this hostname to the app</td>
+                    </tr>
+                    <tr>
+                      <td><code>entrypoints=https</code></td>
+                      <td>Uses HTTPS entrypoint (port 443)</td>
+                    </tr>
+                    <tr>
+                      <td><code>tls.certresolver=letsencrypt</code></td>
+                      <td>Automatically obtains SSL certificate from Let's Encrypt</td>
+                    </tr>
+                    <tr>
+                      <td><code>loadbalancer.server.port=3000</code></td>
+                      <td>Tells Traefik to forward to container port 3000</td>
+                    </tr>
+                    <tr>
+                      <td><code>docker.network=proxy</code></td>
+                      <td>Specifies which network Traefik uses to connect</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="info-box info">
+                  <div class="info-box-title">How It Works</div>
+                  <ol>
+                    <li>User visits https://todo.drpine.solutions</li>
+                    <li>DNS resolves to server running Traefik</li>
+                    <li>Traefik matches hostname rule and routes to node_todo_app</li>
+                    <li>Traefik handles SSL termination automatically</li>
+                    <li>Request forwarded to container port 3000</li>
+                    <li>Node app processes and responds</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Volumes & Networks -->
+        <section id="volumes-networks">
+          <h2>Volumes & Networks Definitions</h2>
+
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">yaml</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-yaml"><code class="language-yaml">volumes:
+  mariadb_data:
+
+networks:
+  todo_network:
+    driver: bridge
+  proxy:
+    external: true
+</code></pre>
+          </div>
+
+          <h3>Volumes</h3>
+          <ul>
+            <li><code>mariadb_data:</code> - Named volume for database persistence</li>
+            <li>Docker manages storage location (typically /var/lib/docker/volumes/)</li>
+            <li>Survives container removal unless explicitly deleted</li>
+            <li>Can be backed up with <code>docker run --rm -v mariadb_data:/data -v $(pwd):/backup alpine tar czf /backup/db-backup.tar.gz /data</code></li>
+          </ul>
+
+          <h3>Networks</h3>
+          <ul>
+            <li><code>todo_network</code> - Bridge network created by Compose</li>
+            <li>Isolated layer 2 network for service communication</li>
+            <li>Enables DNS resolution of service names</li>
+            <li><code>proxy</code> - External network (must exist before running Compose)</li>
+            <li>Created separately for Traefik: <code>docker network create proxy</code></li>
+          </ul>
+        </section>
+
+        <!-- Common Commands -->
+        <section id="commands">
+          <h2>Common Docker Commands</h2>
+
+          <h3>Startup & Management</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">bash</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-bash"><code class="language-bash"># Start services (build if needed)
+docker-compose up --build
+
+# Start in detached mode (background)
+docker-compose up -d
+
+# Stop services (preserves volumes)
+docker-compose down
+
+# Stop and remove volumes (fresh start)
+docker-compose down -v
+
+# Rebuild without cache
+docker-compose build --no-cache
+
+# Restart specific service
+docker-compose restart node
+</code></pre>
+          </div>
+
+          <h3>Logs & Debugging</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">bash</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-bash"><code class="language-bash"># View logs (follow mode)
+docker-compose logs -f
+
+# Logs for specific service
+docker-compose logs -f node
+docker-compose logs -f mariadb
+
+# Last 100 lines
+docker-compose logs --tail=100 node
+
+# Execute command in running container
+docker-compose exec node sh
+docker-compose exec mariadb mysql -u root -p
+
+# Check container status
+docker-compose ps
+
+# View resource usage
+docker stats
+</code></pre>
+          </div>
+
+          <h3>Database Operations</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">bash</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-bash"><code class="language-bash"># Connect to MariaDB CLI
+docker-compose exec mariadb mysql -u todouser -p todo_db
+
+# Run SQL file
+docker-compose exec -T mariadb mysql -u root -p todo_db < backup.sql
+
+# Backup database
+docker-compose exec mariadb mysqldump -u root -p todo_db > backup.sql
+
+# Backup volume
+docker run --rm -v mariadb_data:/data -v $(pwd):/backup alpine \
+  tar czf /backup/mariadb-backup-$(date +%Y%m%d).tar.gz -C /data .
+</code></pre>
+          </div>
+        </section>
+
+        <!-- Deployment Strategies -->
+        <section id="deployment">
+          <h2>Deployment Strategies</h2>
+
+          <h3>Local Development</h3>
+          <div class="info-box info">
+            <div class="info-box-title">Recommended Setup</div>
+            <p>
+              Use <code>docker-compose up</code> with volume mounts and nodemon for hot-reload.
+              Keep Traefik labels commented out if not using reverse proxy locally.
+            </p>
+          </div>
+
+          <h3>Production Deployment</h3>
+          <div class="collapsible" data-section-id="prod-checklist">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Production Checklist</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <ol>
+                  <li>✅ Set <code>NODE_ENV=production</code> in .env</li>
+                  <li>✅ Use strong passwords for DB_PASSWORD and JWT_SECRET</li>
+                  <li>✅ Remove or protect development volume mounts</li>
+                  <li>✅ Configure Traefik with Let's Encrypt for SSL</li>
+                  <li>✅ Create external <code>proxy</code> network</li>
+                  <li>✅ Set up automated database backups</li>
+                  <li>✅ Configure log rotation</li>
+                  <li>✅ Enable firewall rules</li>
+                  <li>✅ Set up monitoring (Prometheus, Grafana)</li>
+                  <li>✅ Document disaster recovery procedures</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <h3>Scaling</h3>
+          <p>To run multiple app instances behind a load balancer:</p>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">bash</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-bash"><code class="language-bash"># Scale node service to 3 instances
+docker-compose up -d --scale node=3
+
+# Traefik will automatically load balance across all instances
+</code></pre>
+          </div>
+          <div class="info-box warning">
+            <div class="info-box-title">Note</div>
+            <p>Remove <code>container_name</code> from node service to enable scaling, as container names must be unique.</p>
+          </div>
+        </section>
+
+        <!-- Troubleshooting -->
+        <section id="troubleshooting">
+          <h2>Troubleshooting</h2>
+
+          <div class="collapsible" data-section-id="trouble-db">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Database Connection Errors</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <p><strong>Symptom:</strong> "ECONNREFUSED" or "Can't connect to MySQL server"</p>
+                <p><strong>Solutions:</strong></p>
+                <ol>
+                  <li>Check if MariaDB is healthy: <code>docker-compose ps</code></li>
+                  <li>View MariaDB logs: <code>docker-compose logs mariadb</code></li>
+                  <li>Verify DB_HOST is set to <code>mariadb</code> (not localhost)</li>
+                  <li>Ensure services are on same network</li>
+                  <li>Wait longer - database initialization can take 30+ seconds</li>
+                  <li>Remove volume and rebuild: <code>docker-compose down -v && docker-compose up --build</code></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible" data-section-id="trouble-port">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Port Already in Use</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <p><strong>Symptom:</strong> "Bind for 0.0.0.0:3000 failed: port is already allocated"</p>
+                <p><strong>Solutions:</strong></p>
+                <ol>
+                  <li>Find process using port: <code>lsof -i :3000</code> or <code>netstat -ano | findstr :3000</code></li>
+                  <li>Stop conflicting service or use different port in .env</li>
+                  <li>Check for orphaned containers: <code>docker ps -a</code></li>
+                  <li>Clean up: <code>docker-compose down && docker system prune</code></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible" data-section-id="trouble-build">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Build Failures</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <p><strong>Symptom:</strong> npm install fails or Dockerfile errors</p>
+                <p><strong>Solutions:</strong></p>
+                <ol>
+                  <li>Clear Docker cache: <code>docker-compose build --no-cache</code></li>
+                  <li>Check .dockerignore isn't excluding necessary files</li>
+                  <li>Verify package.json is valid JSON</li>
+                  <li>Ensure network connectivity for npm registry</li>
+                  <li>Try building Dockerfile directly: <code>docker build -t test .</code></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Related Pages -->
+        <section id="related">
+          <h2>Related Documentation</h2>
+          <div class="nav-grid">
+            <a href="/design/configuration.html" class="nav-card">
+              <div class="nav-card-title">Configuration Files</div>
+              <p class="nav-card-description">Deep dive into .env, .gitignore, and environment variables</p>
+            </a>
+            <a href="/design/database.html" class="nav-card">
+              <div class="nav-card-title">Database Design</div>
+              <p class="nav-card-description">MariaDB schema, init.sql, and connection pooling</p>
+            </a>
+            <a href="/design/development.html" class="nav-card">
+              <div class="nav-card-title">Development Guide</div>
+              <p class="nav-card-description">Local setup, debugging, and development workflow</p>
+            </a>
+          </div>
+        </section>
+
+        <footer class="doc-footer">
+          <p><a href="/design.html">← Back to Documentation Home</a></p>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="/design/design-scripts.js"></script>
+</body>
+</html>

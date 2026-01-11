@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 const bcrypt = require('bcryptjs');
 
-const password = 'Admin@2025Security';
+const password = process.argv[2] || 'Admin@2025Security';
 
 bcrypt.hash(password, 10).then(hash => {
   console.log(`Hash for password "${password}":`)

@@ -3,9 +3,13 @@
 -- Create users table
 CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(255) NOT NULL UNIQUE,
   email VARCHAR(255) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,
   is_admin BOOLEAN DEFAULT FALSE,
+  email_verified BOOLEAN DEFAULT FALSE,
+  verification_token VARCHAR(255) DEFAULT NULL,
+  verification_token_expires DATETIME DEFAULT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
@@ -17,21 +21,12 @@ CREATE TABLE IF NOT EXISTS todos (
   title VARCHAR(255) NOT NULL,
   description TEXT,
   completed BOOLEAN DEFAULT FALSE,
+  due_date DATETIME DEFAULT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- Insert default admin user
--- Password: Test@12345678
--- Hash generated from: bcrypt.hash('Test@12345678', 10)
--- Correct hash: $2a$10$SoE0Aefwr40uioGmBnJLMuEnRZC/uSEDUp/VQXixWzbKvk6UWoSga
-INSERT INTO users (email, password, is_admin) VALUES 
-('admin', '$2a$10$SoE0Aefwr40uioGmBnJLMuEnRZC/uSEDUp/VQXixWzbKvk6UWoSga', TRUE);
-
--- Insert sample todos for admin
-INSERT INTO todos (user_id, title, description, completed) VALUES
-(1, 'Learn Docker', 'Master Docker and containerization', FALSE),
-(1, 'Build Node.js API', 'Create REST API with Express', FALSE),
-(1, 'Deploy to production', 'Set up CI/CD pipeline', FALSE);
+-- Admin user will be created by server.js on startup if it doesn't exist
+-- This allows dynamic password management via environment variables
 

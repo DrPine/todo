@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuration Files - Todo List App Documentation</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/design/design-styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="doc-navbar">
+    <h1>Todo List Documentation</h1>
+    <div class="navbar-buttons">
+      <button onclick="window.location.href='/'" title="Go to home page">← Home</button>
+      <button onclick="window.location.href='/design.html'" title="View overview">Overview</button>
+      <button onclick="window.location.href='/design.html'" title="Current page" class="current-page">📄 Configuration Files</button>
+    </div>
+  </nav>
+
+  <button class="mobile-menu-toggle">☰</button>
+
+  <div class="doc-container">
+    <aside class="doc-sidebar">
+      <div class="sidebar-header">
+        <h2>Documentation</h2>
+        <a href="/" class="back-link">← Back to App</a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Getting Started</div>
+          <ul class="nav-links">
+            <li><a href="/design.html">Overview</a></li>
+            <li><a href="/design/docker.html">Docker & Deployment</a></li>
+            <li><a href="/design/configuration.html">Configuration Files</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Backend</div>
+          <ul class="nav-links">
+            <li><a href="/design/database.html">Database Design</a></li>
+            <li><a href="/design/backend.html">Backend Architecture</a></li>
+            <li><a href="/design/auth.html">Authentication & Security</a></li>
+            <li><a href="/design/api.html">API Reference</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Frontend</div>
+          <ul class="nav-links">
+            <li><a href="/design/frontend.html">Frontend Architecture</a></li>
+            <li><a href="/design/styling.html">Styling & UI Design</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Guides</div>
+          <ul class="nav-links">
+            <li><a href="/design/development.html">Development Guide</a></li>
+            <li><a href="/design/user-guide.html">User Guide</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="doc-main">
+      <header class="doc-header">
+        <h1>Configuration Files</h1>
+        <p class="subtitle">Environment Variables, Package Management, and Configuration</p>
+      </header>
+
+      <div class="doc-content">
+        <!-- Environment Variables -->
+        <section id="env-vars">
+          <h2>Environment Variables (.env)</h2>
+          <p>
+            The application uses environment variables for configuration, managed through a <code>.env</code> file.
+            This approach keeps sensitive information out of source control and allows easy configuration across
+            different environments.
+          </p>
+
+          <h3>Required Variables</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">bash</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-bash"><code class="language-bash"># Application Settings
+VERSION="1.0.0"
+NODE_ENV="production"
+PORT="3000"
+
+# Database Configuration
+DB_HOST="mariadb"
+DB_USER="todouser"
+DB_PASSWORD="your_secure_password_here"
+DB_NAME="todo_db"
+DB_PORT="3306"
+
+# JWT Authentication
+JWT_SECRET="your_jwt_secret_key_here"
+JWT_EXPIRES_IN="7d"
+
+# Default Admin User
+DEFAULT_ADMIN_USERNAME="admin"
+DEFAULT_ADMIN_PASSWORD="your_secure_password_here"
+</code></pre>
+          </div>
+
+          <h3>Variable Descriptions</h3>
+          <div class="info-box info">
+            <div class="info-box-title">Application Settings</div>
+            <ul>
+              <li><strong>NODE_ENV</strong>: Environment mode (development, production)</li>
+              <li><strong>PORT</strong>: Port on which the Node.js server runs (default: 3000)</li>
+              <li><strong>VERSION</strong>: Application version displayed in footer</li>
+            </ul>
+          </div>
+
+          <div class="info-box info">
+            <div class="info-box-title">Database Configuration</div>
+            <ul>
+              <li><strong>DB_HOST</strong>: MariaDB hostname (use "mariadb" for Docker, "localhost" for local dev)</li>
+              <li><strong>DB_USER</strong>: Database username</li>
+              <li><strong>DB_PASSWORD</strong>: Database password (should be strong and unique)</li>
+              <li><strong>DB_NAME</strong>: Database name</li>
+              <li><strong>DB_PORT</strong>: Database port (default: 3306)</li>
+            </ul>
+          </div>
+
+          <div class="info-box info">
+            <div class="info-box-title">JWT Authentication</div>
+            <ul>
+              <li><strong>JWT_SECRET</strong>: Secret key for signing JWT tokens (must be random and secure)</li>
+              <li><strong>JWT_EXPIRES_IN</strong>: Token expiration time (e.g., "7d", "24h", "30m")</li>
+            </ul>
+          </div>
+
+          <div class="info-box info">
+            <div class="info-box-title">Formatting Standard</div>
+            <ul>
+              <li><strong>Always use quotes</strong> around all values in .env files</li>
+              <li>This ensures consistent parsing and prevents issues with special characters</li>
+              <li>Use double quotes: <code>KEY="value"</code> (not <code>KEY=value</code>)</li>
+              <li>Comments start with <code>#</code> and are ignored by dotenv</li>
+            </ul>
+          </div>
+
+          <div class="info-box warning">
+            <div class="info-box-title">Security Best Practices</div>
+            <ul>
+              <li>Never commit <code>.env</code> file to version control</li>
+              <li>Use strong, randomly generated passwords and secrets</li>
+              <li>Change default admin credentials after first login</li>
+              <li>Use different credentials for development and production</li>
+              <li>Generate JWT_SECRET with: <code>openssl rand -base64 32</code></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Package.json -->
+        <section id="package-json">
+          <h2>Package.json</h2>
+          <p>
+            The <code>package.json</code> file defines project metadata, dependencies, and npm scripts.
+          </p>
+
+          <h3>Project Metadata</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">json</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-json"><code class="language-json">{
+  "name": "todo-app",
+  "version": "1.0.0",
+  "description": "A to-do list application with Node.js and MariaDB",
+  "main": "server.js",
+  "author": "",
+  "license": "ISC"
+}
+</code></pre>
+          </div>
+
+          <h3>NPM Scripts</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">json</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-json"><code class="language-json">{
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  }
+}
+</code></pre>
+          </div>
+
+          <ul>
+            <li><strong>start</strong>: Runs the production server using Node.js</li>
+            <li><strong>dev</strong>: Runs development server with nodemon (auto-restart on file changes)</li>
+          </ul>
+
+          <h3>Production Dependencies</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">json</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-json"><code class="language-json">{
+  "dependencies": {
+    "express": "^4.18.2",
+    "mysql2": "^3.6.5",
+    "dotenv": "^16.3.1",
+    "cors": "^2.8.5",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
+</code></pre>
+          </div>
+
+          <table class="dependencies-table">
+            <thead>
+              <tr>
+                <th>Package</th>
+                <th>Version</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>express</td>
+                <td>4.18.2</td>
+                <td>Web framework for routing and middleware</td>
+              </tr>
+              <tr>
+                <td>mysql2</td>
+                <td>3.6.5</td>
+                <td>MariaDB/MySQL database driver with promise support</td>
+              </tr>
+              <tr>
+                <td>dotenv</td>
+                <td>16.3.1</td>
+                <td>Load environment variables from .env file</td>
+              </tr>
+              <tr>
+                <td>cors</td>
+                <td>2.8.5</td>
+                <td>Enable Cross-Origin Resource Sharing</td>
+              </tr>
+              <tr>
+                <td>bcryptjs</td>
+                <td>2.4.3</td>
+                <td>Password hashing with bcrypt algorithm</td>
+              </tr>
+              <tr>
+                <td>jsonwebtoken</td>
+                <td>9.0.2</td>
+                <td>JWT token generation and verification</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Development Dependencies</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">json</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-json"><code class="language-json">{
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
+</code></pre>
+          </div>
+
+          <ul>
+            <li><strong>nodemon</strong>: Development utility that automatically restarts server on file changes</li>
+          </ul>
+        </section>
+
+        <!-- .gitignore -->
+        <section id="gitignore">
+          <h2>.gitignore</h2>
+          <p>
+            The <code>.gitignore</code> file specifies which files and directories should not be tracked by Git.
+          </p>
+
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">plaintext</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-plaintext"><code class="language-plaintext"># Environment variables
+.env
+.env.local
+.env.production
+
+# Dependencies
+node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build outputs
+dist/
+build/
+</code></pre>
+          </div>
+
+          <h3>Key Exclusions</h3>
+          <ul>
+            <li><strong>.env files</strong>: Prevents committing sensitive credentials</li>
+            <li><strong>node_modules/</strong>: Dependencies are downloaded via npm install</li>
+            <li><strong>Log files</strong>: Generated logs should not be in version control</li>
+            <li><strong>OS files</strong>: System-specific files like .DS_Store (macOS)</li>
+            <li><strong>IDE settings</strong>: Editor-specific configuration files</li>
+          </ul>
+        </section>
+
+        <!-- .dockerignore -->
+        <section id="dockerignore">
+          <h2>.dockerignore</h2>
+          <p>
+            The <code>.dockerignore</code> file prevents unnecessary files from being copied into Docker images,
+            reducing image size and build time.
+          </p>
+
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">plaintext</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-plaintext"><code class="language-plaintext"># Git
+.git
+.gitignore
+
+# Dependencies (will be installed in container)
+node_modules
+
+# Documentation
+*.md
+docs/
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose.yaml
+
+# Environment files
+.env.local
+.env.development
+
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode
+.idea
+
+# OS
+.DS_Store
+</code></pre>
+          </div>
+
+          <div class="info-box info">
+            <div class="info-box-title">Why .dockerignore Matters</div>
+            <p>
+              Excluding unnecessary files reduces Docker build context size, speeding up builds and
+              reducing final image size. For example, excluding node_modules saves time since dependencies
+              are installed fresh in the container.
+            </p>
+          </div>
+        </section>
+
+        <!-- Configuration Management -->
+        <section id="config-management">
+          <h2>Configuration Management Best Practices</h2>
+
+          <h3>Environment-Specific Configuration</h3>
+          <p>Use different .env files for different environments:</p>
+          <ul>
+            <li><code>.env.development</code> - Local development settings</li>
+            <li><code>.env.production</code> - Production settings</li>
+            <li><code>.env.test</code> - Testing environment settings</li>
+          </ul>
+
+          <h3>Loading Configuration</h3>
+          <p>
+            The application loads environment variables at startup using the <code>dotenv</code> package:
+          </p>
+
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// At the top of server.js
+require('dotenv').config();
+
+// Access variables
+const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET;
+</code></pre>
+          </div>
+
+          <h3>Validating Configuration</h3>
+          <p>
+            Always validate critical environment variables are set:
+          </p>
+
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// Example validation
+if (!process.env.JWT_SECRET) {
+  console.error('FATAL ERROR: JWT_SECRET is not defined');
+  process.exit(1);
+}
+</code></pre>
+          </div>
+
+          <div class="info-box warning">
+            <div class="info-box-title">Security Reminder</div>
+            <ul>
+              <li>Never hardcode secrets in source code</li>
+              <li>Rotate secrets regularly, especially after potential exposure</li>
+              <li>Use secret management tools in production (e.g., AWS Secrets Manager, HashiCorp Vault)</li>
+              <li>Limit access to .env files in production environments</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Quick Reference -->
+        <section id="quick-reference">
+          <h2>Quick Reference</h2>
+
+          <h3>Setting Up Configuration</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">bash</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-bash"><code class="language-bash"># 1. Copy environment template
+cp .env.example .env
+
+# 2. Edit with your values
+nano .env
+
+# 3. Generate secure JWT secret
+openssl rand -base64 32
+
+# 4. Install dependencies
+npm install
+
+# 5. Start the application
+npm start
+</code></pre>
+          </div>
+
+          <h3>Common Configuration Tasks</h3>
+          <table class="tasks-table">
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Command/Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Install dependencies</td>
+                <td><code>npm install</code></td>
+              </tr>
+              <tr>
+                <td>Update dependencies</td>
+                <td><code>npm update</code></td>
+              </tr>
+              <tr>
+                <td>Check for security issues</td>
+                <td><code>npm audit</code></td>
+              </tr>
+              <tr>
+                <td>Fix security issues</td>
+                <td><code>npm audit fix</code></td>
+              </tr>
+              <tr>
+                <td>Run in development mode</td>
+                <td><code>npm run dev</code></td>
+              </tr>
+              <tr>
+                <td>Run in production mode</td>
+                <td><code>npm start</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="/design/design-scripts.js"></script>
+</body>
+</html>

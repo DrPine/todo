@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend Architecture - Todo List App Documentation</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/design/design-styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="doc-navbar">
+    <h1>Todo List Documentation</h1>
+    <div class="navbar-buttons">
+      <button onclick="window.location.href='/'" title="Go to home page">← Home</button>
+      <button onclick="window.location.href='/design.html'" title="View overview">Overview</button>
+      <button onclick="window.location.href='/design.html'" title="Current page" class="current-page">📄 Frontend Architecture</button>
+    </div>
+  </nav>
+
+  <button class="mobile-menu-toggle">☰</button>
+
+  <div class="doc-container">
+    <aside class="doc-sidebar">
+      <div class="sidebar-header">
+        <h2>Documentation</h2>
+        <a href="/" class="back-link">← Back to App</a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Getting Started</div>
+          <ul class="nav-links">
+            <li><a href="/design.html">Overview</a></li>
+            <li><a href="/design/docker.html">Docker & Deployment</a></li>
+            <li><a href="/design/configuration.html">Configuration Files</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Backend</div>
+          <ul class="nav-links">
+            <li><a href="/design/database.html">Database Design</a></li>
+            <li><a href="/design/backend.html">Backend Architecture</a></li>
+            <li><a href="/design/auth.html">Authentication & Security</a></li>
+            <li><a href="/design/api.html">API Reference</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Frontend</div>
+          <ul class="nav-links">
+            <li><a href="/design/frontend.html">Frontend Architecture</a></li>
+            <li><a href="/design/styling.html">Styling & UI Design</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Guides</div>
+          <ul class="nav-links">
+            <li><a href="/design/development.html">Development Guide</a></li>
+            <li><a href="/design/user-guide.html">User Guide</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="doc-main">
+      <header class="doc-header">
+        <h1>Frontend Architecture</h1>
+        <p class="subtitle">Vanilla JavaScript, HTML5, and State Management</p>
+      </header>
+
+      <div class="doc-content">
+        <!-- Overview -->
+        <section id="overview">
+          <h2>Frontend Overview</h2>
+          <p>
+            The frontend is built with <strong>vanilla JavaScript</strong> (no frameworks) for maximum control
+            and minimal dependencies. This approach keeps the application lightweight while providing full
+            functionality.
+          </p>
+
+          <div class="info-box info">
+            <div class="info-box-title">Why Vanilla JavaScript?</div>
+            <ul>
+              <li>No build tools or transpilation required</li>
+              <li>Minimal bundle size and fast loading</li>
+              <li>Direct DOM manipulation for fine control</li>
+              <li>Easier debugging without framework abstraction</li>
+              <li>Perfect for small to medium applications</li>
+            </ul>
+          </div>
+
+          <h3>File Structure</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">plaintext</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-plaintext"><code class="language-plaintext">public/
+├── index.html          # Main HTML file with page structure
+├── app.js              # JavaScript application logic
+├── styles.css          # Dark theme styling
+├── favicon.svg         # Application icon
+└── design/             # Documentation files
+    ├── design.html
+    ├── design-styles.css
+    └── design-scripts.js
+</code></pre>
+          </div>
+        </section>
+
+        <!-- HTML Structure -->
+        <section id="html">
+          <h2>HTML Structure (index.html)</h2>
+          <p>
+            The application uses a single-page architecture with conditional rendering.
+          </p>
+
+          <h3>Page Sections</h3>
+          <ul>
+            <li><strong>Auth Container</strong> - Login and registration forms (visible when not logged in)</li>
+            <li><strong>App Container</strong> - Todo and admin pages (visible when logged in)</li>
+            <li><strong>Modals</strong> - Edit dialogs for todos and users</li>
+          </ul>
+
+          <h3>Authentication Container</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">html</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-html"><code class="language-html"><div id="authContainer" class="auth-section">
+  <div class="auth-box">
+    <div class="auth-header">
+      <h1>Todo List</h1>
+      <p class="auth-subtitle">Organize your tasks efficiently</p>
+    </div>
+
+    <!-- Tabs for Login/Register -->
+    <div class="auth-tabs">
+      <button class="tab-button active" data-tab="login">Login</button>
+      <button class="tab-button" data-tab="register">Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginTab" class="tab-content active">
+      <form id="loginForm">...</form>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerTab" class="tab-content">
+      <form id="registerForm">...</form>
+    </div>
+  </div>
+</div>
+</code></pre>
+          </div>
+
+          <h3>App Container (Todo Page)</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">html</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-html"><code class="language-html"><div id="appContainer" class="app-section container" style="display: none;">
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <h1>My Todos</h1>
+    <div class="navbar-right">
+      <span id="userEmail">user@example.com</span>
+      <button id="adminBtn" class="btn btn-warning">Admin Panel</button>
+      <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Todo Page -->
+  <div id="todoPage" class="active">
+    <section class="section">
+      <h2>Add New Todo</h2>
+      <div class="todo-input-group">
+        <input type="text" id="todoTitle" placeholder="Title">
+        <input type="text" id="todoDescription" placeholder="Description (optional)">
+        <button id="addTodoBtn" class="btn btn-primary">Add Todo</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Your Todos</h2>
+      <ul id="todoList" class="todo-list"></ul>
+    </section>
+  </div>
+
+  <!-- Admin Page (admin only) -->
+  <div id="adminPage">...</div>
+</div>
+</code></pre>
+          </div>
+        </section>
+
+        <!-- JavaScript Architecture -->
+        <section id="javascript">
+          <h2>JavaScript Architecture (app.js)</h2>
+          <p>
+            The application follows a functional programming style with clear separation of concerns.
+          </p>
+
+          <h3>Global State</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// Global state management
+let token = localStorage.getItem('token');
+let currentUser = token ? JSON.parse(localStorage.getItem('user')) : null;
+
+const API_BASE = '/api';
+</code></pre>
+          </div>
+
+          <p>The application stores two pieces of state in localStorage:</p>
+          <ul>
+            <li><strong>token</strong>: JWT authentication token</li>
+            <li><strong>user</strong>: Current user object (id, email, username, is_admin)</li>
+          </ul>
+
+          <h3>Code Organization</h3>
+          <p>The code is organized into logical sections:</p>
+          <ol>
+            <li><strong>Utility Functions</strong> - Error/success messages, date formatting, HTML escaping</li>
+            <li><strong>Auth Functions</strong> - Login, register, logout, tab switching</li>
+            <li><strong>Todo Functions</strong> - CRUD operations for todos</li>
+            <li><strong>Admin Functions</strong> - User management operations</li>
+            <li><strong>UI Functions</strong> - Show/hide sections, modal handling</li>
+            <li><strong>Initialization</strong> - DOMContentLoaded setup</li>
+          </ol>
+
+          <h3>Utility Functions</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// Display error message
+function showError(elementId, message) {
+  const element = document.getElementById(elementId);
+  if (element) {
+    element.textContent = message;
+    element.classList.add('show');
+    setTimeout(() => element.classList.remove('show'), 5000);
+  }
+}
+
+// Display success message
+function showSuccess(message) {
+  const successDiv = document.createElement('div');
+  successDiv.className = 'success-message show';
+  successDiv.textContent = message;
+  document.body.appendChild(successDiv);
+  setTimeout(() => successDiv.remove(), 3000);
+}
+
+// Format date for display
+function formatDate(dateString) {
+  const date = new Date(dateString);
+  return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+}
+
+// Prevent XSS by escaping HTML
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+</code></pre>
+          </div>
+        </section>
+
+        <!-- Authentication Flow -->
+        <section id="auth-flow">
+          <h2>Authentication Flow</h2>
+
+          <h3>Login</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  const loginBtn = e.target.querySelector('button[type="submit"]');
+
+  try {
+    // Show loading state
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Logging in...';
+    loginBtn.classList.add('loading');
+
+    const response = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      showError('loginError', data.error || 'Login failed');
+      return;
+    }
+
+    // Store token and user info
+    token = data.token;
+    currentUser = data.user;
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(currentUser));
+
+    // Update UI
+    showAuthUI(false);
+    loadTodos();
+    loadUserInfo();
+  } catch (error) {
+    showError('loginError', 'Network error');
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = 'Login';
+    loginBtn.classList.remove('loading');
+  }
+});
+</code></pre>
+          </div>
+
+          <h3>Logout</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">document.getElementById('logoutBtn').addEventListener('click', () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  token = null;
+  currentUser = null;
+  showAuthUI(true);
+  resetForms();
+});
+</code></pre>
+          </div>
+        </section>
+
+        <!-- Todo Operations -->
+        <section id="todo-ops">
+          <h2>Todo Operations</h2>
+
+          <h3>Load Todos</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">async function loadTodos() {
+  try {
+    const response = await fetch(`${API_BASE}/todos`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    if (!response.ok) {
+      showError('todoError', 'Failed to load todos');
+      return;
+    }
+
+    const todos = await response.json();
+    const todoList = document.getElementById('todoList');
+    todoList.innerHTML = '';
+
+    if (todos.length === 0) {
+      todoList.innerHTML = '<li>No todos yet. Add one to get started!</li>';
+      return;
+    }
+
+    todos.forEach(todo => {
+      const li = document.createElement('li');
+      li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+
+      li.innerHTML = `
+        <input type="checkbox" ${todo.completed ? 'checked' : ''}
+               onchange="toggleTodo(${todo.id}, this.checked)">
+        <div class="todo-content">
+          <div class="todo-title">${escapeHtml(todo.title)}</div>
+          ${todo.description ? `<div class="todo-description">${escapeHtml(todo.description)}</div>` : ''}
+        </div>
+        <div class="todo-actions">
+          <button onclick="editTodo(${todo.id})">Edit</button>
+          <button onclick="deleteTodo(${todo.id})">Delete</button>
+        </div>
+      `;
+
+      todoList.appendChild(li);
+    });
+  } catch (error) {
+    showError('todoError', 'Failed to load todos');
+  }
+}
+</code></pre>
+          </div>
+
+          <h3>Create Todo</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">document.getElementById('addTodoBtn').addEventListener('click', async () => {
+  const title = document.getElementById('todoTitle').value.trim();
+  const description = document.getElementById('todoDescription').value.trim();
+
+  if (!title) {
+    showError('todoError', 'Title is required');
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE}/todos`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ title, description })
+    });
+
+    if (!response.ok) {
+      const data = await response.json();
+      showError('todoError', data.error || 'Failed to add todo');
+      return;
+    }
+
+    document.getElementById('todoTitle').value = '';
+    document.getElementById('todoDescription').value = '';
+    showSuccess('Todo added successfully');
+    loadTodos();
+  } catch (error) {
+    showError('todoError', 'Failed to add todo');
+  }
+});
+</code></pre>
+          </div>
+
+          <h3>Toggle Todo Completion</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">async function toggleTodo(id, completed) {
+  try {
+    const response = await fetch(`${API_BASE}/todos/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ completed })
+    });
+
+    if (!response.ok) {
+      showError('todoError', 'Failed to update todo');
+      loadTodos(); // Reload to revert checkbox
+    }
+  } catch (error) {
+    showError('todoError', 'Failed to update todo');
+  }
+}
+</code></pre>
+          </div>
+        </section>
+
+        <!-- Admin Features -->
+        <section id="admin">
+          <h2>Admin Panel Features</h2>
+
+          <h3>Load Users (Admin Only)</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">async function loadUsers() {
+  try {
+    const response = await fetch(`${API_BASE}/admin/users`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    if (!response.ok) {
+      showError('adminError', 'Failed to load users');
+      return;
+    }
+
+    const users = await response.json();
+    const usersList = document.getElementById('usersList');
+    usersList.innerHTML = '';
+
+    users.forEach(user => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(user.email)}</td>
+        <td>${user.is_admin ? '<span style="color: #e74c3c;">Admin</span>' : 'User'}</td>
+        <td>${formatDate(user.created_at)}</td>
+        <td>
+          <button onclick="openEditUserModal(${user.id}, '${escapeHtml(user.email)}', ${user.is_admin})">Edit</button>
+          <button onclick="toggleUserAdmin(${user.id})">${user.is_admin ? 'Demote' : 'Promote'}</button>
+          <button onclick="deleteUser(${user.id})">Delete</button>
+        </td>
+      `;
+      usersList.appendChild(tr);
+    });
+  } catch (error) {
+    console.error('Failed to load users', error);
+  }
+}
+</code></pre>
+          </div>
+
+          <h3>Toggle Admin/User View</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">document.getElementById('adminBtn').addEventListener('click', () => {
+  const adminPage = document.getElementById('adminPage');
+  const todoPage = document.getElementById('todoPage');
+  const adminBtn = document.getElementById('adminBtn');
+
+  const isAdminActive = adminPage.classList.contains('active');
+
+  if (isAdminActive) {
+    // Switch to Todo page
+    adminPage.classList.remove('active');
+    todoPage.classList.add('active');
+    adminBtn.textContent = 'Admin Panel';
+  } else {
+    // Switch to Admin page
+    todoPage.classList.remove('active');
+    adminPage.classList.add('active');
+    adminBtn.textContent = 'Home';
+    loadUsers();
+  }
+});
+</code></pre>
+          </div>
+        </section>
+
+        <!-- State Management -->
+        <section id="state">
+          <h2>State Management</h2>
+          <p>
+            The application uses localStorage for persistent state and in-memory variables for runtime state.
+          </p>
+
+          <h3>LocalStorage</h3>
+          <ul>
+            <li><strong>token</strong>: JWT authentication token</li>
+            <li><strong>user</strong>: Current user object (JSON stringified)</li>
+          </ul>
+
+          <h3>Runtime State</h3>
+          <ul>
+            <li><strong>token</strong>: In-memory copy of localStorage token</li>
+            <li><strong>currentUser</strong>: Parsed user object</li>
+            <li><strong>API_BASE</strong>: Base API URL constant</li>
+          </ul>
+
+          <h3>State Persistence</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// On page load (DOMContentLoaded)
+document.addEventListener('DOMContentLoaded', () => {
+  setupAuthTabs();
+  loadVersion();
+
+  if (token && currentUser) {
+    // User is logged in - show app
+    showAuthUI(false);
+    loadTodos();
+    loadUserInfo();
+  } else {
+    // User is not logged in - show auth forms
+    showAuthUI(true);
+  }
+});
+</code></pre>
+          </div>
+
+          <div class="info-box warning">
+            <div class="info-box-title">LocalStorage Security</div>
+            <p>
+              Storing JWT tokens in localStorage is vulnerable to XSS attacks. For enhanced security,
+              consider using HttpOnly cookies in production environments.
+            </p>
+          </div>
+        </section>
+
+        <!-- Event Handling -->
+        <section id="events">
+          <h2>Event Handling</h2>
+          <p>
+            The application uses a mix of event listeners and inline handlers for user interactions.
+          </p>
+
+          <h3>Form Submissions</h3>
+          <p>All forms use submit event listeners to prevent default behavior and handle async operations:</p>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  // Handle login...
+});
+</code></pre>
+          </div>
+
+          <h3>Button Clicks</h3>
+          <p>Buttons use direct event listeners:</p>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">document.getElementById('addTodoBtn').addEventListener('click', async () => {
+  // Add todo...
+});
+</code></pre>
+          </div>
+
+          <h3>Dynamic Elements</h3>
+          <p>Dynamically created elements use inline handlers:</p>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">li.innerHTML = `
+  <input type="checkbox" onchange="toggleTodo(${todo.id}, this.checked)">
+  <button onclick="editTodo(${todo.id})">Edit</button>
+`;
+</code></pre>
+          </div>
+
+          <h3>Modal Click-Outside Close</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">window.addEventListener('click', (e) => {
+  const userModal = document.getElementById('editUserModal');
+  const todoModal = document.getElementById('editTodoModal');
+
+  if (e.target === userModal) userModal.style.display = 'none';
+  if (e.target === todoModal) todoModal.style.display = 'none';
+});
+</code></pre>
+          </div>
+        </section>
+
+        <!-- API Communication -->
+        <section id="api-comm">
+          <h2>API Communication</h2>
+          <p>
+            The application uses the Fetch API for all HTTP requests.
+          </p>
+
+          <h3>Request Pattern</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// GET request with authentication
+const response = await fetch(`${API_BASE}/todos`, {
+  headers: { 'Authorization': `Bearer ${token}` }
+});
+
+// POST request with JSON body and authentication
+const response = await fetch(`${API_BASE}/todos`, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${token}`
+  },
+  body: JSON.stringify({ title, description })
+});
+
+// PUT request
+const response = await fetch(`${API_BASE}/todos/${id}`, {
+  method: 'PUT',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${token}`
+  },
+  body: JSON.stringify({ completed })
+});
+
+// DELETE request
+const response = await fetch(`${API_BASE}/todos/${id}`, {
+  method: 'DELETE',
+  headers: { 'Authorization': `Bearer ${token}` }
+});
+</code></pre>
+          </div>
+
+          <h3>Error Handling</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">try {
+  const response = await fetch(...);
+  const data = await response.json();
+
+  if (!response.ok) {
+    showError('errorElement', data.error || 'Operation failed');
+    return;
+  }
+
+  // Success handling
+  showSuccess('Operation successful');
+} catch (error) {
+  console.error('Error:', error);
+  showError('errorElement', 'Network error');
+}
+</code></pre>
+          </div>
+        </section>
+
+        <!-- Security Features -->
+        <section id="security">
+          <h2>Frontend Security</h2>
+
+          <h3>XSS Prevention</h3>
+          <p>All user-generated content is escaped before rendering:</p>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// Usage
+li.innerHTML = `<div>${escapeHtml(todo.title)}</div>`;
+</code></pre>
+          </div>
+
+          <h3>Token Management</h3>
+          <ul>
+            <li>Tokens stored in localStorage (XSS vulnerable)</li>
+            <li>Included in Authorization header for protected requests</li>
+            <li>Removed on logout</li>
+            <li>Validated on page load</li>
+          </ul>
+
+          <h3>Input Validation</h3>
+          <p>Client-side validation provides immediate feedback:</p>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">if (!title) {
+  showError('todoError', 'Title is required');
+  return;
+}
+</code></pre>
+          </div>
+
+          <p><em>Note: Server-side validation is always enforced - client-side is for UX only.</em></p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="/design/design-scripts.js"></script>
+</body>
+</html>

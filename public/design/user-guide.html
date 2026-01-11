@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Guide - Todo List App Documentation</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/design/design-styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="doc-navbar">
+    <h1>Todo List Documentation</h1>
+    <div class="navbar-buttons">
+      <button onclick="window.location.href='/'" title="Go to home page">← Home</button>
+      <button onclick="window.location.href='/design.html'" title="View overview">Overview</button>
+      <button onclick="window.location.href='/design.html'" title="Current page" class="current-page">📄 User Guide</button>
+    </div>
+  </nav>
+
+  <button class="mobile-menu-toggle">☰</button>
+
+  <div class="doc-container">
+    <aside class="doc-sidebar">
+      <div class="sidebar-header">
+        <h2>Documentation</h2>
+        <a href="/" class="back-link">← Back to App</a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Getting Started</div>
+          <ul class="nav-links">
+            <li><a href="/design.html">Overview</a></li>
+            <li><a href="/design/docker.html">Docker & Deployment</a></li>
+            <li><a href="/design/configuration.html">Configuration Files</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Backend</div>
+          <ul class="nav-links">
+            <li><a href="/design/database.html">Database Design</a></li>
+            <li><a href="/design/backend.html">Backend Architecture</a></li>
+            <li><a href="/design/auth.html">Authentication & Security</a></li>
+            <li><a href="/design/api.html">API Reference</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Frontend</div>
+          <ul class="nav-links">
+            <li><a href="/design/frontend.html">Frontend Architecture</a></li>
+            <li><a href="/design/styling.html">Styling & UI Design</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Guides</div>
+          <ul class="nav-links">
+            <li><a href="/design/development.html">Development Guide</a></li>
+            <li><a href="/design/user-guide.html">User Guide</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="doc-main">
+      <header class="doc-header">
+        <h1>User Guide</h1>
+        <p class="subtitle">How to Use the Todo List Application</p>
+      </header>
+
+      <div class="doc-content">
+        <!-- Getting Started -->
+        <section id="getting-started">
+          <h2>Getting Started</h2>
+          <p>
+            Welcome to the Todo List application! This guide will help you understand how to use all features
+            of the application, from creating an account to managing todos and (if you're an admin) managing users.
+          </p>
+
+          <h3>Accessing the Application</h3>
+          <ul>
+            <li><strong>Local:</strong> http://localhost:3000</li>
+            <li><strong>Production:</strong> https://todo.drpine.solutions</li>
+          </ul>
+        </section>
+
+        <!-- Account Creation -->
+        <section id="registration">
+          <h2>Creating an Account</h2>
+
+          <h3>Step-by-Step Registration</h3>
+          <ol>
+            <li>Navigate to the application homepage</li>
+            <li>Click the <strong>Register</strong> tab</li>
+            <li>Fill in the registration form:
+              <ul>
+                <li><strong>Email:</strong> A valid email address (e.g., user@example.com)</li>
+                <li><strong>Username:</strong> Your preferred username (alphanumeric, 3+ characters)</li>
+                <li><strong>Password:</strong> A strong password meeting these requirements:
+                  <ul>
+                    <li>At least 8 characters</li>
+                    <li>One uppercase letter (A-Z)</li>
+                    <li>One lowercase letter (a-z)</li>
+                    <li>One number (0-9)</li>
+                    <li>One special character (@$!%*?&)</li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+            <li>Click <strong>Register</strong></li>
+            <li>You'll be automatically logged in upon successful registration</li>
+          </ol>
+
+          <div class="info-box success">
+            <div class="info-box-title">Example Valid Password</div>
+            <p>SecurePass123! or MyTodo2025@</p>
+          </div>
+
+          <div class="info-box warning">
+            <div class="info-box-title">Common Registration Errors</div>
+            <ul>
+              <li><strong>"Email already registered"</strong> - Use a different email address</li>
+              <li><strong>"Username already exists"</strong> - Choose a different username</li>
+              <li><strong>"Password must be at least 8 characters..."</strong> - Ensure your password meets all requirements</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Login -->
+        <section id="login">
+          <h2>Logging In</h2>
+
+          <h3>Login Process</h3>
+          <ol>
+            <li>Navigate to the application homepage</li>
+            <li>The <strong>Login</strong> tab is selected by default</li>
+            <li>Enter your credentials:
+              <ul>
+                <li><strong>Email/Username:</strong> You can use either your email or username</li>
+                <li><strong>Password:</strong> Your account password</li>
+              </ul>
+            </li>
+            <li>Click <strong>Login</strong></li>
+            <li>You'll be redirected to your todo list</li>
+          </ol>
+
+          <h3>Default Admin Account</h3>
+          <p>The system creates a default admin account on first startup:</p>
+          <ul>
+            <li><strong>Username:</strong> admin</li>
+            <li><strong>Email:</strong> admin@localhost</li>
+            <li><strong>Password:</strong> Check DEFAULT_ADMIN_PASSWORD in .env file</li>
+          </ul>
+
+          <div class="info-box warning">
+            <div class="info-box-title">Security Reminder</div>
+            <p>Change the default admin password immediately in production environments!</p>
+          </div>
+
+          <h3>Troubleshooting Login Issues</h3>
+          <ul>
+            <li><strong>"Invalid credentials"</strong> - Double-check your email/username and password</li>
+            <li><strong>"Network error"</strong> - Check your internet connection or server status</li>
+            <li>Try resetting your password (if feature is available)</li>
+          </ul>
+        </section>
+
+        <!-- Managing Todos -->
+        <section id="todos">
+          <h2>Managing Todos</h2>
+
+          <h3>Creating a Todo</h3>
+          <ol>
+            <li>After logging in, you'll see the "Add New Todo" section</li>
+            <li>Enter a <strong>Title</strong> (required)</li>
+            <li>Optionally, add a <strong>Description</strong> for more details</li>
+            <li>Click <strong>Add Todo</strong></li>
+            <li>Your new todo appears in the list below</li>
+          </ol>
+
+          <h3>Viewing Todos</h3>
+          <p>Your todos are displayed in the "Your Todos" section:</p>
+          <ul>
+            <li><strong>Checkbox:</strong> Shows completion status</li>
+            <li><strong>Title:</strong> Main todo text (bold)</li>
+            <li><strong>Description:</strong> Additional details (if provided)</li>
+            <li><strong>Actions:</strong> Edit and Delete buttons</li>
+          </ul>
+
+          <h3>Marking Todos as Complete</h3>
+          <ol>
+            <li>Click the checkbox next to a todo</li>
+            <li>The todo is marked as completed (text becomes strikethrough)</li>
+            <li>Click again to mark as incomplete</li>
+          </ol>
+
+          <h3>Editing a Todo</h3>
+          <ol>
+            <li>Click the <strong>Edit</strong> button on the todo you want to modify</li>
+            <li>A modal window appears with the current todo details</li>
+            <li>Update the:
+              <ul>
+                <li>Title</li>
+                <li>Description</li>
+                <li>Completed status (checkbox)</li>
+              </ul>
+            </li>
+            <li>Click <strong>Save Changes</strong></li>
+            <li>Or click the <strong>X</strong> to cancel without saving</li>
+          </ol>
+
+          <h3>Deleting a Todo</h3>
+          <ol>
+            <li>Click the <strong>Delete</strong> button on the todo</li>
+            <li>Or click <strong>Delete</strong> from within the edit modal</li>
+            <li>Confirm the deletion when prompted</li>
+            <li>The todo is permanently removed</li>
+          </ol>
+
+          <div class="info-box info">
+            <div class="info-box-title">Todo Privacy</div>
+            <p>
+              You can only see and manage your own todos. Other users cannot view or modify your todos,
+              even administrators (admins can only manage user accounts, not individual todos).
+            </p>
+          </div>
+        </section>
+
+        <!-- Admin Panel -->
+        <section id="admin">
+          <h2>Admin Panel (Admin Users Only)</h2>
+          <p>
+            If your account has admin privileges, you'll see an <strong>Admin Panel</strong> button in the navigation bar.
+          </p>
+
+          <h3>Accessing the Admin Panel</h3>
+          <ol>
+            <li>Log in with an admin account</li>
+            <li>Click <strong>Admin Panel</strong> in the top-right corner</li>
+            <li>You'll see the user management interface</li>
+            <li>Click <strong>Home</strong> to return to your todos</li>
+          </ol>
+
+          <h3>Viewing All Users</h3>
+          <p>The admin panel displays a table with all registered users:</p>
+          <ul>
+            <li><strong>Email:</strong> User's email address</li>
+            <li><strong>Role:</strong> "Admin" (in red) or "User"</li>
+            <li><strong>Created:</strong> Account creation date and time</li>
+            <li><strong>Actions:</strong> Edit, Promote/Demote, Delete buttons</li>
+          </ul>
+
+          <h3>Creating a New User</h3>
+          <ol>
+            <li>In the Admin Panel, click <strong>Create New User</strong></li>
+            <li>A form appears with the following fields:
+              <ul>
+                <li><strong>Email:</strong> User's email address</li>
+                <li><strong>Username:</strong> User's username</li>
+                <li><strong>Password:</strong> Initial password (must meet requirements)</li>
+                <li><strong>Admin:</strong> Check to grant admin privileges</li>
+              </ul>
+            </li>
+            <li>Click <strong>Create User</strong></li>
+            <li>The new user appears in the list</li>
+          </ol>
+
+          <h3>Editing a User</h3>
+          <ol>
+            <li>Click <strong>Edit</strong> next to the user you want to modify</li>
+            <li>A modal appears with:
+              <ul>
+                <li><strong>Email:</strong> Update user's email</li>
+                <li><strong>Admin:</strong> Toggle admin status</li>
+              </ul>
+            </li>
+            <li>Click <strong>Save Changes</strong></li>
+          </ol>
+
+          <h3>Promoting/Demoting Users</h3>
+          <ol>
+            <li>Click <strong>Promote</strong> to make a regular user an admin</li>
+            <li>Click <strong>Demote</strong> to remove admin privileges</li>
+            <li>The user's role updates immediately</li>
+          </ol>
+
+          <h3>Deleting a User</h3>
+          <ol>
+            <li>Click <strong>Delete</strong> next to the user</li>
+            <li>Confirm the deletion when prompted</li>
+            <li>The user and all their todos are permanently deleted</li>
+          </ol>
+
+          <div class="info-box warning">
+            <div class="info-box-title">Admin Restrictions</div>
+            <ul>
+              <li>You cannot delete your own admin account (prevents lockout)</li>
+              <li>Deleting a user removes all their todos (cascade delete)</li>
+              <li>These actions are permanent and cannot be undone</li>
+            </ul>
+          </div>
+
+          <h3>Resetting User Passwords</h3>
+          <p><em>Note: This feature may be available through user editing or a dedicated reset button.</em></p>
+          <ol>
+            <li>Access the user edit modal or password reset option</li>
+            <li>Enter a new password (must meet requirements)</li>
+            <li>Save changes</li>
+            <li>Inform the user of their new password</li>
+          </ol>
+        </section>
+
+        <!-- Account Management -->
+        <section id="account">
+          <h2>Account Management</h2>
+
+          <h3>Viewing Your Profile</h3>
+          <p>Your email address is displayed in the top-right corner of the navigation bar when logged in.</p>
+
+          <h3>Logging Out</h3>
+          <ol>
+            <li>Click the <strong>Logout</strong> button in the top-right corner</li>
+            <li>You'll be returned to the login page</li>
+            <li>Your session is cleared from the browser</li>
+          </ol>
+
+          <h3>Changing Your Password</h3>
+          <p>
+            <em>Note: Self-service password change is not currently implemented.
+            Contact an administrator to reset your password if needed.</em>
+          </p>
+        </section>
+
+        <!-- Tips & Best Practices -->
+        <section id="tips">
+          <h2>Tips & Best Practices</h2>
+
+          <h3>Todo Management Tips</h3>
+          <ul>
+            <li><strong>Use descriptive titles:</strong> Make it easy to identify todos at a glance</li>
+            <li><strong>Add descriptions for context:</strong> Include details, deadlines, or notes</li>
+            <li><strong>Mark completed todos:</strong> Keep track of your progress</li>
+            <li><strong>Delete old todos:</strong> Keep your list clean and focused</li>
+            <li><strong>Review regularly:</strong> Check your todos daily to stay on track</li>
+          </ul>
+
+          <h3>Security Best Practices</h3>
+          <ul>
+            <li><strong>Use a strong password:</strong> Follow the password requirements</li>
+            <li><strong>Don't share credentials:</strong> Each user should have their own account</li>
+            <li><strong>Log out on shared devices:</strong> Protect your account on public computers</li>
+            <li><strong>Change default passwords:</strong> If you're an admin, update the default admin password</li>
+          </ul>
+
+          <h3>Admin Best Practices</h3>
+          <ul>
+            <li><strong>Limit admin accounts:</strong> Only promote trusted users</li>
+            <li><strong>Regular audits:</strong> Review user list periodically</li>
+            <li><strong>Communicate changes:</strong> Inform users before deleting their accounts</li>
+            <li><strong>Backup data:</strong> Consider database backups before major changes</li>
+          </ul>
+        </section>
+
+        <!-- Troubleshooting -->
+        <section id="troubleshooting-user">
+          <h2>Troubleshooting Common Issues</h2>
+
+          <h3>Can't Log In</h3>
+          <ul>
+            <li>Verify you're using the correct email/username and password</li>
+            <li>Check if Caps Lock is on</li>
+            <li>Clear browser cache and try again</li>
+            <li>Contact an administrator for password reset</li>
+          </ul>
+
+          <h3>Todos Not Loading</h3>
+          <ul>
+            <li>Refresh the page (F5 or Ctrl+R)</li>
+            <li>Check your internet connection</li>
+            <li>Log out and log back in</li>
+            <li>Clear browser cache</li>
+          </ul>
+
+          <h3>Changes Not Saving</h3>
+          <ul>
+            <li>Ensure you clicked the Save button</li>
+            <li>Check for error messages</li>
+            <li>Verify your session hasn't expired (log in again)</li>
+            <li>Try refreshing the page</li>
+          </ul>
+
+          <h3>Admin Panel Not Visible</h3>
+          <ul>
+            <li>Verify your account has admin privileges</li>
+            <li>Log out and log back in</li>
+            <li>Contact another administrator to check your account status</li>
+          </ul>
+
+          <h3>Error Messages</h3>
+          <table class="error-table">
+            <thead>
+              <tr>
+                <th>Error</th>
+                <th>Cause</th>
+                <th>Solution</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>"Access token required"</td>
+                <td>Not logged in or session expired</td>
+                <td>Log in again</td>
+              </tr>
+              <tr>
+                <td>"Invalid or expired token"</td>
+                <td>Session expired</td>
+                <td>Log in again</td>
+              </tr>
+              <tr>
+                <td>"Admin access required"</td>
+                <td>Trying to access admin features without privileges</td>
+                <td>Contact an admin to grant permissions</td>
+              </tr>
+              <tr>
+                <td>"Title is required"</td>
+                <td>Creating todo without a title</td>
+                <td>Enter a title before saving</td>
+              </tr>
+              <tr>
+                <td>"Email already registered"</td>
+                <td>Email is in use</td>
+                <td>Use a different email or log in</td>
+              </tr>
+              <tr>
+                <td>"Network error"</td>
+                <td>Connection issue</td>
+                <td>Check internet connection and server status</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Keyboard Shortcuts -->
+        <section id="shortcuts">
+          <h2>Keyboard Navigation</h2>
+          <p>
+            The application supports keyboard navigation for accessibility:
+          </p>
+
+          <ul>
+            <li><strong>Tab:</strong> Navigate between form fields and buttons</li>
+            <li><strong>Enter:</strong> Submit forms or activate focused button</li>
+            <li><strong>Escape:</strong> Close modals (click outside modal also works)</li>
+            <li><strong>Spacebar:</strong> Toggle checkboxes when focused</li>
+          </ul>
+        </section>
+
+        <!-- Browser Compatibility -->
+        <section id="compatibility">
+          <h2>Browser Compatibility</h2>
+          <p>
+            The application works on all modern browsers:
+          </p>
+
+          <h3>Supported Browsers</h3>
+          <ul>
+            <li><strong>Chrome:</strong> Version 90+</li>
+            <li><strong>Firefox:</strong> Version 88+</li>
+            <li><strong>Safari:</strong> Version 14+</li>
+            <li><strong>Edge:</strong> Version 90+</li>
+          </ul>
+
+          <h3>Mobile Devices</h3>
+          <p>
+            The application is fully responsive and works on:
+          </p>
+          <ul>
+            <li>iOS (iPhone/iPad)</li>
+            <li>Android phones and tablets</li>
+            <li>Any device with a modern mobile browser</li>
+          </ul>
+
+          <div class="info-box info">
+            <div class="info-box-title">Best Experience</div>
+            <p>
+              For the best experience, use the latest version of Chrome, Firefox, Safari, or Edge
+              with JavaScript enabled.
+            </p>
+          </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq">
+          <h2>Frequently Asked Questions</h2>
+
+          <h3>Can other users see my todos?</h3>
+          <p>
+            No, your todos are private. Only you can view and manage your own todos.
+            Even administrators cannot see individual users' todos.
+          </p>
+
+          <h3>How do I become an admin?</h3>
+          <p>
+            Only existing administrators can promote users to admin. Contact an admin
+            if you need admin privileges for your account.
+          </p>
+
+          <h3>What happens if I delete a todo by mistake?</h3>
+          <p>
+            Deletions are permanent and cannot be undone. Be careful when deleting todos.
+            A confirmation prompt will appear before deletion.
+          </p>
+
+          <h3>Can I export my todos?</h3>
+          <p>
+            Export functionality is not currently implemented. This could be added as a future feature.
+          </p>
+
+          <h3>Is my data secure?</h3>
+          <p>
+            Yes! The application uses industry-standard security practices:
+          </p>
+          <ul>
+            <li>Passwords are hashed with bcrypt</li>
+            <li>JWT token authentication</li>
+            <li>HTTPS encryption in production</li>
+            <li>SQL injection prevention</li>
+          </ul>
+
+          <h3>How long do I stay logged in?</h3>
+          <p>
+            Your session lasts for 7 days by default. After that, you'll need to log in again.
+          </p>
+
+          <h3>Can I use the app offline?</h3>
+          <p>
+            No, the application requires an internet connection to communicate with the server.
+            Offline functionality could be added in the future using service workers.
+          </p>
+        </section>
+
+        <!-- Getting Help -->
+        <section id="help">
+          <h2>Getting Help</h2>
+
+          <h3>Need Assistance?</h3>
+          <p>If you encounter issues or need help:</p>
+          <ul>
+            <li>Review this user guide</li>
+            <li>Check the <a href="#troubleshooting-user">Troubleshooting</a> section</li>
+            <li>Contact your system administrator</li>
+            <li>Report bugs on the project repository (if open source)</li>
+          </ul>
+
+          <h3>Feature Requests</h3>
+          <p>
+            Have ideas for new features? Contact the development team or submit
+            a feature request through the project's issue tracker.
+          </p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="/design/design-scripts.js"></script>
+</body>
+</html>

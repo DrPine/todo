@@ -269,6 +269,70 @@ body {
   font-size: 12px;
 }
 
+/* Form Fields - scoped to settings to avoid impacting todo row */
+.settings-section .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.settings-section .form-field input {
+  padding: 11px;
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.settings-section .form-field input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.12);
+}
+
+/* Settings Page Badges */
+.settings-section .form-field label {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 4px 12px;
+  margin-bottom: 4px;
+  background: linear-gradient(135deg, #1f9f3e, #27ae60);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.25px;
+  text-transform: uppercase;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.25px;
+  text-transform: uppercase;
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.status-badge.status-success {
+  background: linear-gradient(135deg, #1f9f3e, #2ecc71);
+}
+
+.status-badge.status-warning {
+  background: linear-gradient(135deg, #d35400, #f39c12);
+}
+
 /* Todo Input Group */
 .todo-input-group {
   display: flex;

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authentication & Security - Todo List App Documentation</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/design/design-styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="doc-navbar">
+    <h1>Todo List Documentation</h1>
+    <div class="navbar-buttons">
+      <button onclick="window.location.href='/'" title="Go to home page">← Home</button>
+      <button onclick="window.location.href='/design.html'" title="View overview">Overview</button>
+      <button onclick="window.location.href='/design.html'" title="Current page" class="current-page">📄 Authentication & Security</button>
+    </div>
+  </nav>
+
+  <button class="mobile-menu-toggle">☰</button>
+
+  <div class="doc-container">
+    <aside class="doc-sidebar">
+      <div class="sidebar-header">
+        <h2>Documentation</h2>
+        <a href="/" class="back-link">← Back to App</a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Getting Started</div>
+          <ul class="nav-links">
+            <li><a href="/design.html">Overview</a></li>
+            <li><a href="/design/docker.html">Docker & Deployment</a></li>
+            <li><a href="/design/configuration.html">Configuration Files</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Backend</div>
+          <ul class="nav-links">
+            <li><a href="/design/database.html">Database Design</a></li>
+            <li><a href="/design/backend.html">Backend Architecture</a></li>
+            <li><a href="/design/auth.html">Authentication & Security</a></li>
+            <li><a href="/design/api.html">API Reference</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Frontend</div>
+          <ul class="nav-links">
+            <li><a href="/design/frontend.html">Frontend Architecture</a></li>
+            <li><a href="/design/styling.html">Styling & UI Design</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Guides</div>
+          <ul class="nav-links">
+            <li><a href="/design/development.html">Development Guide</a></li>
+            <li><a href="/design/user-guide.html">User Guide</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="doc-main">
+      <header class="doc-header">
+        <h1>Authentication & Security</h1>
+        <p class="subtitle">JWT Authentication, Password Security, and Authorization</p>
+      </header>
+
+      <div class="doc-content">
+        <!-- Overview -->
+        <section id="overview">
+          <h2>Security Overview</h2>
+          <p>
+            The application implements a comprehensive security model using industry-standard practices
+            for authentication, authorization, and data protection.
+          </p>
+
+          <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────────┐
+│                     Security Architecture                            │
+└─────────────────────────────────────────────────────────────────────┘
+
+Registration/Login Flow:
+┌──────────┐    credentials    ┌─────────────┐   validation   ┌────────┐
+│  Client  │ ───────────────→  │   Server    │ ──────────────→│ bcrypt │
+│          │                    │             │                 │ hash   │
+│          │  ←───────────────  │             │  ←──────────────│        │
+└──────────┘    JWT token       └─────────────┘   hashed pwd   └────────┘
+                                       │
+                                       ↓
+                              ┌─────────────────┐
+                              │  Store in DB    │
+                              │  (MariaDB)      │
+                              └─────────────────┘
+
+Protected Request Flow:
+┌──────────┐  Bearer Token  ┌─────────────┐  JWT Verify  ┌────────────┐
+│  Client  │ ──────────────→│   Server    │ ────────────→│ jsonwebtoken│
+│          │                 │ Middleware  │              │            │
+│          │                 │             │  ←───────────│ Valid/Invalid
+│          │  ←──────────────│             │
+└──────────┘  Response       └─────────────┘
+              (200 or 401/403)       │
+                                     ↓
+                            ┌─────────────────┐
+                            │ Route Handler   │
+                            │ (if authorized) │
+                            └─────────────────┘
+          </div>
+        </section>
+
+        <!-- JWT Authentication -->
+        <section id="jwt">
+          <h2>JWT (JSON Web Token) Authentication</h2>
+          <p>
+            The application uses JWT tokens for stateless authentication. Tokens are issued on login/registration
+            and must be included in subsequent requests.
+          </p>
+
+          <h3>Token Generation</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const jwt = require('jsonwebtoken');
+
+const generateToken = (user) => {
+  return jwt.sign(
+    {
+      id: user.id,
+      email: user.email,
+      is_admin: user.is_admin
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+  );
+};
+</code></pre>
+          </div>
+
+          <h3>Token Payload</h3>
+          <p>Each JWT token contains:</p>
+          <ul>
+            <li><strong>id</strong>: User's database ID</li>
+            <li><strong>email</strong>: User's email address</li>
+            <li><strong>is_admin</strong>: Boolean flag for admin privileges</li>
+            <li><strong>exp</strong>: Token expiration timestamp (automatically added)</li>
+          </ul>
+
+          <h3>Token Verification</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const authenticateToken = (req, res, next) => {
+  // Extract token from Authorization header
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({ error: 'Access token required' });
+  }
+
+  // Verify token
+  jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+    if (err) {
+      return res.status(403).json({ error: 'Invalid or expired token' });
+    }
+
+    // Attach user info to request
+    req.user = user;
+    next();
+  });
+};
+</code></pre>
+          </div>
+
+          <h3>Token Usage (Client-Side)</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// Store token after login/register
+localStorage.setItem('token', token);
+
+// Include token in API requests
+const response = await fetch('/api/todos', {
+  headers: {
+    'Authorization': `Bearer ${token}`
+  }
+});
+</code></pre>
+          </div>
+
+          <div class="info-box warning">
+            <div class="info-box-title">JWT Security Considerations</div>
+            <ul>
+              <li>Tokens are stateless - server doesn't track active sessions</li>
+              <li>Compromised tokens remain valid until expiration</li>
+              <li>Store JWT_SECRET securely and rotate it periodically</li>
+              <li>Use HTTPS in production to prevent token interception</li>
+              <li>Consider shorter expiration times for sensitive applications</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Password Security -->
+        <section id="passwords">
+          <h2>Password Security</h2>
+          <p>
+            Passwords are hashed using bcrypt, a strong cryptographic hashing algorithm designed for password storage.
+          </p>
+
+          <h3>Password Hashing</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const bcrypt = require('bcryptjs');
+
+// Hash password during registration
+const hashedPassword = await bcrypt.hash(password, 10);
+
+// Store hashed password in database
+await connection.query(
+  'INSERT INTO users (username, email, password, is_admin) VALUES (?, ?, ?, FALSE)',
+  [username, email, hashedPassword]
+);
+</code></pre>
+          </div>
+
+          <p><strong>Salt Rounds: 10</strong> - Provides strong security while maintaining acceptable performance.</p>
+
+          <h3>Password Verification</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// Compare during login
+const isPasswordValid = await bcrypt.compare(password, user.password);
+
+if (!isPasswordValid) {
+  return res.status(401).json({ error: 'Invalid credentials' });
+}
+</code></pre>
+          </div>
+
+          <h3>Password Requirements</h3>
+          <p>Enforced via regex validation:</p>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+
+if (!passwordRegex.test(password)) {
+  return res.status(400).json({
+    error: 'Password must be at least 8 characters with uppercase, lowercase, number, and special character'
+  });
+}
+</code></pre>
+          </div>
+
+          <p>Requirements:</p>
+          <ul>
+            <li>Minimum 8 characters</li>
+            <li>At least one uppercase letter (A-Z)</li>
+            <li>At least one lowercase letter (a-z)</li>
+            <li>At least one digit (0-9)</li>
+            <li>At least one special character (@$!%*?&)</li>
+          </ul>
+
+          <div class="info-box success">
+            <div class="info-box-title">Why Bcrypt?</div>
+            <ul>
+              <li>Specifically designed for password hashing</li>
+              <li>Built-in salt generation (prevents rainbow table attacks)</li>
+              <li>Adjustable cost factor (salt rounds)</li>
+              <li>Slow by design (resists brute-force attacks)</li>
+              <li>Industry standard and well-tested</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Authorization -->
+        <section id="authorization">
+          <h2>Authorization & Access Control</h2>
+          <p>
+            The application implements role-based access control (RBAC) with two roles: regular users and administrators.
+          </p>
+
+          <h3>Admin Middleware</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const adminOnly = (req, res, next) => {
+  if (!req.user.is_admin) {
+    return res.status(403).json({ error: 'Admin access required' });
+  }
+  next();
+};
+
+// Usage: protect admin routes
+app.get('/api/admin/users', authenticateToken, adminOnly, async (req, res) => {
+  // Only admins can access this route
+});
+</code></pre>
+          </div>
+
+          <h3>Ownership Verification</h3>
+          <p>For todos, users can only modify their own items:</p>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// Before updating/deleting a todo
+const [existing] = await connection.query(
+  'SELECT user_id FROM todos WHERE id = ?',
+  [id]
+);
+
+if (existing.length === 0 || existing[0].user_id !== req.user.id) {
+  connection.release();
+  return res.status(403).json({ error: 'Not authorized to update this todo' });
+}
+</code></pre>
+          </div>
+
+          <h3>Access Control Matrix</h3>
+          <table class="permissions-table">
+            <thead>
+              <tr>
+                <th>Resource</th>
+                <th>Regular User</th>
+                <th>Admin</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Own Todos</td>
+                <td>Create, Read, Update, Delete</td>
+                <td>Create, Read, Update, Delete</td>
+              </tr>
+              <tr>
+                <td>Other Users' Todos</td>
+                <td>No Access</td>
+                <td>No Access</td>
+              </tr>
+              <tr>
+                <td>User List</td>
+                <td>No Access</td>
+                <td>Read</td>
+              </tr>
+              <tr>
+                <td>User Management</td>
+                <td>No Access</td>
+                <td>Create, Read, Update, Delete</td>
+              </tr>
+              <tr>
+                <td>Own Account</td>
+                <td>Read</td>
+                <td>Read</td>
+              </tr>
+              <tr>
+                <td>Admin Panel</td>
+                <td>No Access</td>
+                <td>Full Access</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Input Validation -->
+        <section id="validation">
+          <h2>Input Validation</h2>
+          <p>
+            All user inputs are validated before processing to prevent injection attacks and data corruption.
+          </p>
+
+          <h3>Email Validation</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+if (!emailRegex.test(email)) {
+  return res.status(400).json({ error: 'Invalid email format' });
+}
+</code></pre>
+          </div>
+
+          <h3>Username Validation</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const usernameRegex = /^[a-zA-Z0-9_-]{3,}$/;
+
+if (!usernameRegex.test(username)) {
+  return res.status(400).json({
+    error: 'Username must be at least 3 characters (alphanumeric, underscore, hyphen)'
+  });
+}
+</code></pre>
+          </div>
+
+          <h3>SQL Injection Prevention</h3>
+          <p>All database queries use parameterized statements:</p>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// SECURE: Parameterized query
+await connection.query(
+  'SELECT * FROM users WHERE email = ?',
+  [email]
+);
+
+// INSECURE: Never do this!
+// await connection.query(`SELECT * FROM users WHERE email = '${email}'`);
+</code></pre>
+          </div>
+
+          <div class="info-box warning">
+            <div class="info-box-title">Never Trust User Input</div>
+            <p>
+              Always validate and sanitize user input at multiple layers: client-side for UX,
+              server-side for security, and database-level with constraints.
+            </p>
+          </div>
+        </section>
+
+        <!-- Security Best Practices -->
+        <section id="best-practices">
+          <h2>Security Best Practices Implemented</h2>
+
+          <h3>Authentication</h3>
+          <ul>
+            <li>JWT tokens with configurable expiration (default: 7 days)</li>
+            <li>Bcrypt password hashing with salt rounds of 10</li>
+            <li>Strong password requirements enforced</li>
+            <li>Login accepts both email and username</li>
+          </ul>
+
+          <h3>Authorization</h3>
+          <ul>
+            <li>Middleware-based access control</li>
+            <li>Role-based permissions (admin vs regular user)</li>
+            <li>Ownership verification for resource access</li>
+            <li>Admin cannot delete their own account</li>
+          </ul>
+
+          <h3>Data Protection</h3>
+          <ul>
+            <li>CORS enabled for controlled cross-origin access</li>
+            <li>HTTPS recommended for production (via Traefik)</li>
+            <li>Environment variables for sensitive configuration</li>
+            <li>Database credentials not exposed in code</li>
+          </ul>
+
+          <h3>Input Validation</h3>
+          <ul>
+            <li>Regex validation for email, username, password</li>
+            <li>Parameterized SQL queries (no string concatenation)</li>
+            <li>Required field checks before database operations</li>
+            <li>Client-side HTML escaping to prevent XSS</li>
+          </ul>
+
+          <h3>Error Handling</h3>
+          <ul>
+            <li>Generic error messages (don't leak system details)</li>
+            <li>Consistent JSON error responses</li>
+            <li>Appropriate HTTP status codes</li>
+            <li>Error logging for debugging (console.error)</li>
+          </ul>
+
+          <div class="info-box success">
+            <div class="info-box-title">Security Checklist</div>
+            <ul>
+              <li>✓ Passwords hashed with bcrypt</li>
+              <li>✓ JWT authentication with expiration</li>
+              <li>✓ Parameterized SQL queries</li>
+              <li>✓ Input validation (email, username, password)</li>
+              <li>✓ Role-based access control</li>
+              <li>✓ Ownership verification</li>
+              <li>✓ CORS configuration</li>
+              <li>✓ HTTPS support (production)</li>
+              <li>✓ Environment variable protection</li>
+              <li>✓ XSS prevention (HTML escaping)</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Attack Prevention -->
+        <section id="attack-prevention">
+          <h2>Common Attack Prevention</h2>
+
+          <h3>SQL Injection</h3>
+          <p><strong>Prevention:</strong> Parameterized queries with mysql2</p>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// Safe from SQL injection
+await connection.query('SELECT * FROM users WHERE id = ?', [userId]);
+</code></pre>
+          </div>
+
+          <h3>Cross-Site Scripting (XSS)</h3>
+          <p><strong>Prevention:</strong> HTML escaping on the frontend</p>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+</code></pre>
+          </div>
+
+          <h3>Brute Force Attacks</h3>
+          <p><strong>Mitigation:</strong> Bcrypt's computational cost and strong password requirements</p>
+          <ul>
+            <li>Salt rounds of 10 make hashing intentionally slow</li>
+            <li>Password complexity requirements reduce success rate</li>
+            <li>Consider rate limiting in production (not implemented)</li>
+          </ul>
+
+          <h3>Token Theft</h3>
+          <p><strong>Mitigation:</strong> HTTPS and token expiration</p>
+          <ul>
+            <li>Use HTTPS to prevent token interception</li>
+            <li>Tokens expire after 7 days (configurable)</li>
+            <li>Tokens stored in localStorage (vulnerable to XSS)</li>
+            <li>Consider HttpOnly cookies for enhanced security</li>
+          </ul>
+
+          <h3>Unauthorized Access</h3>
+          <p><strong>Prevention:</strong> Middleware and ownership checks</p>
+          <ul>
+            <li>authenticateToken middleware verifies JWT</li>
+            <li>adminOnly middleware checks admin status</li>
+            <li>Ownership verification before resource modification</li>
+          </ul>
+        </section>
+
+        <!-- Future Improvements -->
+        <section id="improvements">
+          <h2>Potential Security Enhancements</h2>
+          <p>
+            While the current implementation is secure, consider these enhancements for production:
+          </p>
+
+          <h3>Rate Limiting</h3>
+          <ul>
+            <li>Limit login attempts per IP address</li>
+            <li>Prevent brute force attacks</li>
+            <li>Use packages like express-rate-limit</li>
+          </ul>
+
+          <h3>Token Refresh</h3>
+          <ul>
+            <li>Implement refresh tokens for long-term sessions</li>
+            <li>Shorter access token expiration (e.g., 15 minutes)</li>
+            <li>Refresh tokens with longer expiration (e.g., 30 days)</li>
+          </ul>
+
+          <h3>Password Reset</h3>
+          <ul>
+            <li>Email-based password reset flow</li>
+            <li>Time-limited reset tokens</li>
+            <li>Prevent account enumeration</li>
+          </ul>
+
+          <h3>Two-Factor Authentication</h3>
+          <ul>
+            <li>TOTP (Time-based One-Time Password)</li>
+            <li>SMS or email verification codes</li>
+            <li>Backup codes for account recovery</li>
+          </ul>
+
+          <h3>Audit Logging</h3>
+          <ul>
+            <li>Log authentication attempts</li>
+            <li>Track admin actions</li>
+            <li>Monitor for suspicious activity</li>
+          </ul>
+
+          <h3>Session Management</h3>
+          <ul>
+            <li>Implement session revocation</li>
+            <li>Allow users to view active sessions</li>
+            <li>Remote logout for stolen devices</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="/design/design-scripts.js"></script>
+</body>
+</html>

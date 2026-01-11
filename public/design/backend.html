@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backend Architecture - Todo List App Documentation</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/design/design-styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="doc-navbar">
+    <h1>Todo List Documentation</h1>
+    <div class="navbar-buttons">
+      <button onclick="window.location.href='/'" title="Go to home page">← Home</button>
+      <button onclick="window.location.href='/design.html'" title="View overview">Overview</button>
+      <button onclick="window.location.href='/design.html'" title="Current page" class="current-page">📄 Backend Architecture</button>
+    </div>
+  </nav>
+
+  <button class="mobile-menu-toggle">☰</button>
+
+  <div class="doc-container">
+    <aside class="doc-sidebar">
+      <div class="sidebar-header">
+        <h2>Documentation</h2>
+        <a href="/" class="back-link">← Back to App</a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Getting Started</div>
+          <ul class="nav-links">
+            <li><a href="/design.html">Overview</a></li>
+            <li><a href="/design/docker.html">Docker & Deployment</a></li>
+            <li><a href="/design/configuration.html">Configuration Files</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Backend</div>
+          <ul class="nav-links">
+            <li><a href="/design/database.html">Database Design</a></li>
+            <li><a href="/design/backend.html">Backend Architecture</a></li>
+            <li><a href="/design/auth.html">Authentication & Security</a></li>
+            <li><a href="/design/api.html">API Reference</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Frontend</div>
+          <ul class="nav-links">
+            <li><a href="/design/frontend.html">Frontend Architecture</a></li>
+            <li><a href="/design/styling.html">Styling & UI Design</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Guides</div>
+          <ul class="nav-links">
+            <li><a href="/design/development.html">Development Guide</a></li>
+            <li><a href="/design/user-guide.html">User Guide</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="doc-main">
+      <header class="doc-header">
+        <h1>Backend Architecture</h1>
+        <p class="subtitle">Express.js Server Structure, Middleware, and Routes</p>
+      </header>
+
+      <div class="doc-content">
+        <!-- Overview -->
+        <section id="overview">
+          <h2>Architecture Overview</h2>
+          <p>
+            The backend is built with <strong>Express.js 4.18.2</strong>, a minimal and flexible Node.js web application framework.
+            The server follows a layered architecture with clear separation of concerns.
+          </p>
+
+          <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────────┐
+│                        Express.js Server                            │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                       │
+│  1. Configuration & Setup                                            │
+│     • Load environment variables (dotenv)                            │
+│     • Create Express app instance                                    │
+│     • Create MySQL connection pool                                   │
+│                                                                       │
+│  2. Middleware Stack (applied in order)                              │
+│     ┌────────────────────────────────────────────────────────┐      │
+│     │ CORS Middleware          → Enable cross-origin requests│      │
+│     │ JSON Parser              → Parse request bodies        │      │
+│     │ Static Files Middleware  → Serve /public directory     │      │
+│     └────────────────────────────────────────────────────────┘      │
+│                                                                       │
+│  3. Route Handlers                                                   │
+│     ┌────────────────────────────────────────────────────────┐      │
+│     │ /api/auth/*              → Authentication routes        │      │
+│     │   ├─ POST /register                                     │      │
+│     │   └─ POST /login                                        │      │
+│     │                                                          │      │
+│     │ /api/todos/*             → Todo CRUD routes             │      │
+│     │   ├─ GET    /            (protected)                    │      │
+│     │   ├─ GET    /:id         (protected)                    │      │
+│     │   ├─ POST   /            (protected)                    │      │
+│     │   ├─ PUT    /:id         (protected)                    │      │
+│     │   └─ DELETE /:id         (protected)                    │      │
+│     │                                                          │      │
+│     │ /api/admin/*             → Admin-only routes            │      │
+│     │   ├─ GET    /users                (admin)               │      │
+│     │   ├─ GET    /users/:id            (admin)               │      │
+│     │   ├─ POST   /users                (admin)               │      │
+│     │   ├─ PUT    /users/:id            (admin)               │      │
+│     │   ├─ DELETE /users/:id            (admin)               │      │
+│     │   ├─ POST   /users/:id/reset-password (admin)          │      │
+│     │   └─ POST   /users/:id/toggle-admin   (admin)          │      │
+│     │                                                          │      │
+│     │ /health                  → Health check endpoint        │      │
+│     │ /api/version             → Version info endpoint        │      │
+│     └────────────────────────────────────────────────────────┘      │
+│                                                                       │
+│  4. Error Handling & Response                                        │
+│     • Try-catch blocks in all route handlers                         │
+│     • Consistent JSON error responses                                │
+│     • Appropriate HTTP status codes                                  │
+│                                                                       │
+└─────────────────────────────────────────────────────────────────────┘
+          </div>
+        </section>
+
+        <!-- Server Setup -->
+        <section id="setup">
+          <h2>Server Setup</h2>
+
+          <h3>Initialization</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">require('dotenv').config();
+const express = require('express');
+const mysql = require('mysql2/promise');
+const cors = require('cors');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const path = require('path');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+</code></pre>
+          </div>
+
+          <h3>MySQL Connection Pool</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  port: process.env.DB_PORT || 3306,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
+});
+</code></pre>
+          </div>
+
+          <div class="info-box info">
+            <div class="info-box-title">Connection Pool Benefits</div>
+            <p>
+              Using a connection pool allows the application to reuse database connections,
+              significantly improving performance and reducing overhead for concurrent requests.
+            </p>
+          </div>
+        </section>
+
+        <!-- Middleware -->
+        <section id="middleware">
+          <h2>Middleware Stack</h2>
+          <p>
+            Middleware functions execute in the order they are defined, processing requests before they reach route handlers.
+          </p>
+
+          <h3>Global Middleware</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// Enable CORS for all routes
+app.use(cors());
+
+// Parse JSON request bodies
+app.use(express.json());
+
+// Serve static files from /public directory
+app.use(express.static(path.join(__dirname, 'public')));
+</code></pre>
+          </div>
+
+          <h3>Authentication Middleware</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const authenticateToken = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({ error: 'Access token required' });
+  }
+
+  jwt.verify(token, JWT_SECRET, (err, user) => {
+    if (err) {
+      return res.status(403).json({ error: 'Invalid or expired token' });
+    }
+    req.user = user;
+    next();
+  });
+};
+</code></pre>
+          </div>
+
+          <p>
+            The <code>authenticateToken</code> middleware:
+          </p>
+          <ul>
+            <li>Extracts JWT from Authorization header</li>
+            <li>Verifies token signature and expiration</li>
+            <li>Attaches decoded user data to <code>req.user</code></li>
+            <li>Returns 401 if token missing, 403 if invalid</li>
+          </ul>
+
+          <h3>Admin Authorization Middleware</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const adminOnly = (req, res, next) => {
+  if (!req.user.is_admin) {
+    return res.status(403).json({ error: 'Admin access required' });
+  }
+  next();
+};
+</code></pre>
+          </div>
+
+          <p>
+            The <code>adminOnly</code> middleware must be used after <code>authenticateToken</code>
+            to verify the user has admin privileges.
+          </p>
+
+          <h3>Middleware Chain Example</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">// Public route - no middleware
+app.post('/api/auth/login', async (req, res) => { ... });
+
+// Protected route - authenticate only
+app.get('/api/todos', authenticateToken, async (req, res) => { ... });
+
+// Admin-only route - authenticate + admin check
+app.get('/api/admin/users', authenticateToken, adminOnly, async (req, res) => { ... });
+</code></pre>
+          </div>
+        </section>
+
+        <!-- Route Organization -->
+        <section id="routes">
+          <h2>Route Organization</h2>
+          <p>
+            Routes are organized by feature area: authentication, todos, and admin.
+          </p>
+
+          <h3>Authentication Routes</h3>
+          <ul>
+            <li><code>POST /api/auth/register</code> - Create new user account</li>
+            <li><code>POST /api/auth/login</code> - Authenticate user and return JWT</li>
+          </ul>
+
+          <h3>Todo Routes (Protected)</h3>
+          <ul>
+            <li><code>GET /api/todos</code> - Get all todos for authenticated user</li>
+            <li><code>GET /api/todos/:id</code> - Get specific todo (ownership verified)</li>
+            <li><code>POST /api/todos</code> - Create new todo</li>
+            <li><code>PUT /api/todos/:id</code> - Update todo (ownership verified)</li>
+            <li><code>DELETE /api/todos/:id</code> - Delete todo (ownership verified)</li>
+          </ul>
+
+          <h3>Admin Routes (Admin Only)</h3>
+          <ul>
+            <li><code>GET /api/admin/users</code> - List all users</li>
+            <li><code>GET /api/admin/users/:id</code> - Get specific user</li>
+            <li><code>POST /api/admin/users</code> - Create new user</li>
+            <li><code>PUT /api/admin/users/:id</code> - Update user email/admin status</li>
+            <li><code>DELETE /api/admin/users/:id</code> - Delete user</li>
+            <li><code>POST /api/admin/users/:id/reset-password</code> - Reset user password</li>
+            <li><code>POST /api/admin/users/:id/toggle-admin</code> - Toggle admin status</li>
+          </ul>
+
+          <h3>Utility Routes</h3>
+          <ul>
+            <li><code>GET /health</code> - Health check endpoint</li>
+            <li><code>GET /api/version</code> - Application version info</li>
+          </ul>
+        </section>
+
+        <!-- Error Handling -->
+        <section id="error-handling">
+          <h2>Error Handling</h2>
+          <p>
+            All route handlers use try-catch blocks and return consistent JSON error responses.
+          </p>
+
+          <h3>Error Response Pattern</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">app.post('/api/auth/login', async (req, res) => {
+  try {
+    // Route logic here
+    const { email, password } = req.body;
+
+    // Validation
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    // Business logic...
+
+    // Success response
+    res.json({ message: 'Login successful', token, user });
+  } catch (error) {
+    console.error('Login error:', error);
+    res.status(500).json({ error: 'Login failed' });
+  }
+});
+</code></pre>
+          </div>
+
+          <h3>HTTP Status Codes</h3>
+          <table class="status-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Meaning</th>
+                <th>Usage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>200</strong></td>
+                <td>OK</td>
+                <td>Successful GET, PUT, DELETE</td>
+              </tr>
+              <tr>
+                <td><strong>201</strong></td>
+                <td>Created</td>
+                <td>Successful POST (resource created)</td>
+              </tr>
+              <tr>
+                <td><strong>400</strong></td>
+                <td>Bad Request</td>
+                <td>Validation errors, missing required fields</td>
+              </tr>
+              <tr>
+                <td><strong>401</strong></td>
+                <td>Unauthorized</td>
+                <td>Missing or invalid credentials</td>
+              </tr>
+              <tr>
+                <td><strong>403</strong></td>
+                <td>Forbidden</td>
+                <td>Insufficient permissions, invalid token</td>
+              </tr>
+              <tr>
+                <td><strong>404</strong></td>
+                <td>Not Found</td>
+                <td>Resource doesn't exist</td>
+              </tr>
+              <tr>
+                <td><strong>409</strong></td>
+                <td>Conflict</td>
+                <td>Duplicate email/username</td>
+              </tr>
+              <tr>
+                <td><strong>500</strong></td>
+                <td>Server Error</td>
+                <td>Unexpected errors</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Helper Functions -->
+        <section id="helpers">
+          <h2>Helper Functions</h2>
+
+          <h3>JWT Token Generation</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const generateToken = (user) => {
+  return jwt.sign(
+    { id: user.id, email: user.email, is_admin: user.is_admin },
+    JWT_SECRET,
+    { expiresIn: JWT_EXPIRES_IN }
+  );
+};
+</code></pre>
+          </div>
+
+          <p>Token payload includes:</p>
+          <ul>
+            <li><strong>id</strong>: User ID for database queries</li>
+            <li><strong>email</strong>: User email for display</li>
+            <li><strong>is_admin</strong>: Admin status for authorization</li>
+          </ul>
+
+          <h3>Admin User Initialization</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">const initializeAdminUser = async () => {
+  try {
+    const connection = await pool.getConnection();
+
+    // Check if admin exists
+    const [adminUsers] = await connection.query(
+      'SELECT id FROM users WHERE is_admin = TRUE LIMIT 1'
+    );
+
+    if (adminUsers.length === 0) {
+      // Create default admin from env vars
+      const adminUsername = process.env.DEFAULT_ADMIN_USERNAME || 'admin';
+      const adminPassword = process.env.DEFAULT_ADMIN_PASSWORD || 'Admin@2025Security';
+      const adminEmail = `${adminUsername}@localhost`;
+
+      const hashedPassword = await bcrypt.hash(adminPassword, 10);
+
+      await connection.query(
+        'INSERT INTO users (username, email, password, is_admin) VALUES (?, ?, ?, TRUE)',
+        [adminUsername, adminEmail, hashedPassword]
+      );
+
+      console.log(`✓ Default admin user created: ${adminUsername}`);
+    }
+
+    connection.release();
+  } catch (error) {
+    console.error('Error initializing admin user:', error);
+  }
+};
+</code></pre>
+          </div>
+        </section>
+
+        <!-- Server Lifecycle -->
+        <section id="lifecycle">
+          <h2>Server Lifecycle</h2>
+
+          <h3>Startup</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">app.listen(PORT, async () => {
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Database: ${process.env.DB_NAME} @ ${process.env.DB_HOST}`);
+
+  // Initialize admin user if it doesn't exist
+  await initializeAdminUser();
+});
+</code></pre>
+          </div>
+
+          <h3>Graceful Shutdown</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">process.on('SIGTERM', async () => {
+  console.log('SIGTERM received, closing pool');
+  await pool.end();
+  process.exit(0);
+});
+</code></pre>
+          </div>
+
+          <div class="info-box info">
+            <div class="info-box-title">Graceful Shutdown</div>
+            <p>
+              The SIGTERM handler ensures database connections are properly closed
+              when the server is stopped, preventing connection leaks and data corruption.
+            </p>
+          </div>
+        </section>
+
+        <!-- Security Practices -->
+        <section id="security">
+          <h2>Security Best Practices</h2>
+
+          <h3>Input Validation</h3>
+          <ul>
+            <li>All user inputs are validated before processing</li>
+            <li>Regex patterns for email, username, and password</li>
+            <li>Required field checks before database operations</li>
+          </ul>
+
+          <h3>SQL Injection Prevention</h3>
+          <ul>
+            <li>Parameterized queries for all database operations</li>
+            <li>Never concatenate user input into SQL strings</li>
+            <li>Use <code>?</code> placeholders with value arrays</li>
+          </ul>
+
+          <h3>Password Security</h3>
+          <ul>
+            <li>Bcrypt hashing with salt rounds of 10</li>
+            <li>Passwords never stored in plain text</li>
+            <li>Password strength requirements enforced</li>
+          </ul>
+
+          <h3>Authorization</h3>
+          <ul>
+            <li>Ownership verification for todo operations</li>
+            <li>Admin-only routes protected by middleware</li>
+            <li>JWT tokens include user role information</li>
+          </ul>
+
+          <div class="info-box warning">
+            <div class="info-box-title">Security Checklist</div>
+            <ul>
+              <li>✓ Parameterized SQL queries</li>
+              <li>✓ Password hashing with bcrypt</li>
+              <li>✓ JWT authentication</li>
+              <li>✓ Input validation</li>
+              <li>✓ Ownership verification</li>
+              <li>✓ Admin authorization</li>
+              <li>✓ CORS configuration</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Performance Considerations -->
+        <section id="performance">
+          <h2>Performance Optimization</h2>
+
+          <h3>Connection Pooling</h3>
+          <p>
+            Reusing database connections via pooling reduces overhead and improves response times.
+          </p>
+
+          <h3>Async/Await Pattern</h3>
+          <p>
+            All database operations use async/await for non-blocking I/O:
+          </p>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">javascript</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-javascript"><code class="language-javascript">app.get('/api/todos', authenticateToken, async (req, res) => {
+  const connection = await pool.getConnection();
+  const [todos] = await connection.query(
+    'SELECT * FROM todos WHERE user_id = ?',
+    [req.user.id]
+  );
+  connection.release();
+  res.json(todos);
+});
+</code></pre>
+          </div>
+
+          <h3>Static File Serving</h3>
+          <p>
+            Express serves static files efficiently from the <code>/public</code> directory,
+            with proper caching headers.
+          </p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script src="/design/design-scripts.js"></script>
+</body>
+</html>

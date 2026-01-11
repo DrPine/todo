@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design Documentation - Todo List App</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/design/design-styles.css">
+  <!-- Prism.js for Syntax Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="doc-navbar">
+    <h1>Todo List Documentation</h1>
+    <div class="navbar-buttons">
+      <button onclick="window.location.href='/'" title="Go to home page">← Home</button>
+      <button onclick="window.location.href='/design.html'" title="Current page" class="current-page">📄 Overview</button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu Toggle -->
+  <button class="mobile-menu-toggle">☰</button>
+
+  <div class="doc-container">
+    <!-- Sidebar Navigation -->
+    <aside class="doc-sidebar">
+      <div class="sidebar-header">
+        <h2>Documentation</h2>
+        <a href="/" class="back-link">← Back to App</a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Getting Started</div>
+          <ul class="nav-links">
+            <li><a href="/design.html">Overview</a></li>
+            <li><a href="/design/docker.html">Docker & Deployment</a></li>
+            <li><a href="/design/configuration.html">Configuration Files</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Backend</div>
+          <ul class="nav-links">
+            <li><a href="/design/database.html">Database Design</a></li>
+            <li><a href="/design/backend.html">Backend Architecture</a></li>
+            <li><a href="/design/auth.html">Authentication & Security</a></li>
+            <li><a href="/design/api.html">API Reference</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Frontend</div>
+          <ul class="nav-links">
+            <li><a href="/design/frontend.html">Frontend Architecture</a></li>
+            <li><a href="/design/styling.html">Styling & UI Design</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Guides</div>
+          <ul class="nav-links">
+            <li><a href="/design/development.html">Development Guide</a></li>
+            <li><a href="/design/user-guide.html">User Guide</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="doc-main">
+      <header class="doc-header">
+        <h1>Todo List Application</h1>
+        <p class="subtitle">Design Documentation & Architecture Guide</p>
+      </header>
+
+      <div class="doc-content">
+        <!-- Introduction -->
+        <section id="introduction">
+          <h2>Introduction</h2>
+          <p>
+            Welcome to the comprehensive design documentation for the Todo List Application. This documentation provides
+            an in-depth look at the architecture, implementation details, and design decisions behind the application.
+          </p>
+          <p>
+            The Todo List Application is a full-stack web application built with modern technologies, featuring user
+            authentication, role-based access control, and a responsive dark-themed interface.
+          </p>
+        </section>
+
+        <!-- Technology Stack -->
+        <section id="tech-stack">
+          <h2>Technology Stack</h2>
+
+          <div class="info-box info">
+            <div class="info-box-title">Modern Full-Stack Architecture</div>
+            <p>This application uses a proven technology stack optimized for performance, security, and scalability.</p>
+          </div>
+
+          <h3>Backend</h3>
+          <ul>
+            <li><strong>Node.js 18</strong> - JavaScript runtime environment</li>
+            <li><strong>Express.js 4.18</strong> - Web application framework</li>
+            <li><strong>MariaDB 11.2</strong> - Relational database management system</li>
+            <li><strong>JWT (jsonwebtoken)</strong> - Secure authentication tokens</li>
+            <li><strong>bcryptjs</strong> - Password hashing and security</li>
+            <li><strong>MySQL2</strong> - Database driver with connection pooling</li>
+          </ul>
+
+          <h3>Frontend</h3>
+          <ul>
+            <li><strong>Vanilla JavaScript</strong> - No frameworks, pure JS for maximum control</li>
+            <li><strong>CSS3</strong> - Modern styling with CSS variables and dark theme</li>
+            <li><strong>HTML5</strong> - Semantic markup</li>
+            <li><strong>Fetch API</strong> - RESTful API communication</li>
+            <li><strong>localStorage</strong> - Client-side state management</li>
+          </ul>
+
+          <h3>DevOps & Deployment</h3>
+          <ul>
+            <li><strong>Docker</strong> - Container platform</li>
+            <li><strong>Docker Compose</strong> - Multi-container orchestration</li>
+            <li><strong>Traefik</strong> - Reverse proxy with automatic SSL</li>
+            <li><strong>Let's Encrypt</strong> - Free SSL certificates</li>
+          </ul>
+        </section>
+
+        <!-- System Architecture -->
+        <section id="architecture">
+          <h2>System Architecture</h2>
+
+          <p>
+            The application follows a three-tier architecture pattern, separating concerns between presentation,
+            business logic, and data persistence layers.
+          </p>
+
+          <div class="architecture-layers">
+            <!-- Client Layer -->
+            <div class="arch-layer client-layer">
+              <div class="layer-header">Client Layer (Browser)</div>
+              <div class="layer-components">
+                <div class="arch-component">
+                  <div class="component-title">HTML/CSS</div>
+                  <div class="component-detail">Dark Theme UI</div>
+                </div>
+                <div class="arch-component">
+                  <div class="component-title">JavaScript</div>
+                  <div class="component-detail">app.js - SPA Logic</div>
+                </div>
+                <div class="arch-component">
+                  <div class="component-title">localStorage</div>
+                  <div class="component-detail">JWT & User State</div>
+                </div>
+              </div>
+              <div class="layer-footer">
+                <span class="protocol-badge">HTTPS</span>
+                <span class="protocol-badge">Fetch API</span>
+              </div>
+            </div>
+
+            <!-- Connection Arrow -->
+            <div class="layer-connector">
+              <div class="connector-line"></div>
+              <div class="connector-label">HTTPS/SSL</div>
+            </div>
+
+            <!-- Proxy Layer -->
+            <div class="arch-layer proxy-layer">
+              <div class="layer-header">Reverse Proxy Layer</div>
+              <div class="layer-components single">
+                <div class="arch-component wide">
+                  <div class="component-title">Traefik</div>
+                  <div class="component-detail">Port 80/443 → SSL/TLS Termination → Load Balancing</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Connection Arrow -->
+            <div class="layer-connector">
+              <div class="connector-line"></div>
+              <div class="connector-label">HTTP (Internal)</div>
+            </div>
+
+            <!-- Application Layer -->
+            <div class="arch-layer app-layer">
+              <div class="layer-header">Application Server (Node.js Container)</div>
+
+              <div class="subsection">
+                <div class="subsection-title">Express.js Middleware</div>
+                <div class="layer-components">
+                  <div class="arch-component">
+                    <div class="component-title">Static Files</div>
+                    <div class="component-detail">/public → HTML/CSS/JS</div>
+                  </div>
+                  <div class="arch-component">
+                    <div class="component-title">CORS</div>
+                    <div class="component-detail">Cross-origin requests</div>
+                  </div>
+                  <div class="arch-component">
+                    <div class="component-title">JSON Parser</div>
+                    <div class="component-detail">Request body parsing</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-title">API Routes</div>
+                <div class="route-list">
+                  <div class="route-item"><span class="route-path">/api/auth/*</span> → Authentication (login/register)</div>
+                  <div class="route-item"><span class="route-path">/api/todos/*</span> → Todo CRUD (protected)</div>
+                  <div class="route-item"><span class="route-path">/api/admin/*</span> → Admin panel (admin only)</div>
+                  <div class="route-item"><span class="route-path">/api/version</span> → Version info</div>
+                  <div class="route-item"><span class="route-path">/health</span> → Health check</div>
+                </div>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-title">Security & Business Logic</div>
+                <div class="layer-components">
+                  <div class="arch-component">
+                    <div class="component-title">authenticateToken()</div>
+                    <div class="component-detail">JWT verification</div>
+                  </div>
+                  <div class="arch-component">
+                    <div class="component-title">adminOnly()</div>
+                    <div class="component-detail">Role-based access</div>
+                  </div>
+                  <div class="arch-component">
+                    <div class="component-title">bcryptjs</div>
+                    <div class="component-detail">Password hashing (salt 10)</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="layer-footer">
+                <span class="protocol-badge">MySQL2 Connection Pool</span>
+                <span class="protocol-badge">Max 10 connections</span>
+              </div>
+            </div>
+
+            <!-- Connection Arrow -->
+            <div class="layer-connector">
+              <div class="connector-line"></div>
+              <div class="connector-label">MySQL Protocol</div>
+            </div>
+
+            <!-- Database Layer -->
+            <div class="arch-layer db-layer">
+              <div class="layer-header">Database Server (MariaDB 11.2 Container)</div>
+
+              <div class="subsection">
+                <div class="subsection-title">Database: todo_db</div>
+                <div class="layer-components">
+                  <div class="arch-component">
+                    <div class="component-title">users table</div>
+                    <div class="component-detail">id, username, email, password, is_admin</div>
+                  </div>
+                  <div class="arch-component">
+                    <div class="component-title">todos table</div>
+                    <div class="component-detail">id, user_id (FK), title, description, completed, due_date</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-title">Constraints & Indexes</div>
+                <div class="constraint-list">
+                  <div class="constraint-item">✓ Foreign Key: todos.user_id → users.id (CASCADE DELETE)</div>
+                  <div class="constraint-item">✓ Unique: users.email, users.username</div>
+                  <div class="constraint-item">✓ Indexes: Primary keys, foreign keys</div>
+                </div>
+              </div>
+
+              <div class="layer-footer">
+                <span class="protocol-badge">Persistent Volume</span>
+                <span class="protocol-badge">./mariadb-data</span>
+              </div>
+            </div>
+
+            <!-- Network Info -->
+            <div class="network-info">
+              <div class="network-badge">Network: todo_network (internal bridge)</div>
+              <div class="network-badge">Network: proxy (external for Traefik)</div>
+            </div>
+          </div>
+
+          <h3>Request Flow</h3>
+          <ol>
+            <li><strong>Client makes request</strong> - User interacts with UI, triggers API call</li>
+            <li><strong>Traefik receives request</strong> - Reverse proxy handles SSL and routes to app</li>
+            <li><strong>Express middleware chain</strong> - CORS, JSON parsing, authentication checks</li>
+            <li><strong>Route handler executes</strong> - Business logic processes the request</li>
+            <li><strong>Database query</strong> - MySQL2 executes parameterized query via connection pool</li>
+            <li><strong>MariaDB processes</strong> - Database performs operation and returns result</li>
+            <li><strong>Response sent back</strong> - JSON response flows back through the chain</li>
+            <li><strong>Client updates UI</strong> - JavaScript processes response and updates DOM</li>
+          </ol>
+        </section>
+
+        <!-- Key Features -->
+        <section id="features">
+          <h2>Key Features</h2>
+
+          <div class="collapsible open" data-section-id="auth-features">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Authentication & Security</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <ul>
+                  <li>JWT-based authentication with configurable expiration (7 days default)</li>
+                  <li>Secure password hashing using bcryptjs (salt rounds: 10)</li>
+                  <li>Password strength validation (min 8 chars, uppercase, lowercase, number, special char)</li>
+                  <li>Email format validation with regex</li>
+                  <li>Role-based access control (admin vs regular users)</li>
+                  <li>Token stored in localStorage with automatic refresh on page load</li>
+                  <li>Default admin user created on first server start</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible open" data-section-id="todo-features">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Todo Management</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <ul>
+                  <li>Create, read, update, delete (CRUD) operations for todos</li>
+                  <li>Todo title (required) and description (optional)</li>
+                  <li>Mark todos as completed/incomplete</li>
+                  <li>User isolation - users can only see their own todos</li>
+                  <li>Ownership verification on all update/delete operations</li>
+                  <li>Real-time UI updates without page refresh</li>
+                  <li>Edit modal for updating todos</li>
+                  <li>Responsive design for mobile and desktop</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible open" data-section-id="admin-features">
+            <div class="collapsible-header">
+              <div class="collapsible-title">Admin Panel</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <ul>
+                  <li>User management table with all registered users</li>
+                  <li>Create new users with admin privileges</li>
+                  <li>Edit user email and admin status</li>
+                  <li>Delete users (with cascade delete of their todos)</li>
+                  <li>Reset user passwords</li>
+                  <li>Toggle admin status for users</li>
+                  <li>Admin-only routes protected by middleware</li>
+                  <li>Cannot delete own admin account</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible" data-section-id="ui-features">
+            <div class="collapsible-header">
+              <div class="collapsible-title">User Interface</div>
+              <span class="collapsible-icon">▶</span>
+            </div>
+            <div class="collapsible-content">
+              <div class="collapsible-body">
+                <ul>
+                  <li>Modern dark theme with consistent color palette</li>
+                  <li>Responsive design for all screen sizes</li>
+                  <li>Smooth animations and transitions</li>
+                  <li>Tab-based navigation for login/register</li>
+                  <li>Modal dialogs for editing</li>
+                  <li>Error and success message notifications</li>
+                  <li>Loading states for buttons</li>
+                  <li>Form validation with user-friendly error messages</li>
+                  <li>Accessibility considerations (semantic HTML, keyboard navigation)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Start -->
+        <section id="quick-start">
+          <h2>Quick Start Guide</h2>
+
+          <div class="info-box warning">
+            <div class="info-box-title">Prerequisites</div>
+            <p>Ensure you have Docker and Docker Compose installed on your system before proceeding.</p>
+          </div>
+
+          <h3>1. Clone and Configure</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">bash</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-bash"><code class="language-bash"># The repository is already cloned at /mnt/d/docker/mariadb-node
+
+# Review the .env file
+cat .env
+
+# Update any environment variables as needed
+# Default admin credentials:
+# - Username: admin
+# - Password: (Check DEFAULT_ADMIN_PASSWORD in .env file)
+</code></pre>
+          </div>
+
+          <h3>2. Start with Docker Compose</h3>
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span class="code-language">bash</span>
+              <button class="copy-button">Copy</button>
+            </div>
+            <pre class="language-bash"><code class="language-bash"># Build and start all services
+docker-compose up --build
+
+# Or run in detached mode
+docker-compose up -d --build
+
+# View logs
+docker-compose logs -f app
+docker-compose logs -f mariadb
+</code></pre>
+          </div>
+
+          <h3>3. Access the Application</h3>
+          <ul>
+            <li><strong>Local:</strong> <a href="http://localhost:3000" target="_blank">http://localhost:3000</a></li>
+            <li><strong>Production:</strong> https://todo.drpine.solutions (if configured with Traefik)</li>
+            <li><strong>Documentation:</strong> <a href="/design.html">/design.html</a> (this page)</li>
+          </ul>
+
+          <h3>4. Login</h3>
+          <p>Use the default admin credentials to log in:</p>
+          <ul>
+            <li><strong>Username or Email:</strong> admin (or admin@localhost)</li>
+            <li><strong>Password:</strong> Check DEFAULT_ADMIN_PASSWORD in your .env file</li>
+          </ul>
+
+          <div class="info-box success">
+            <div class="info-box-title">Next Steps</div>
+            <p>
+              Explore the detailed documentation pages to learn about specific components:
+              <a href="/design/docker.html">Docker setup</a>,
+              <a href="/design/database.html">Database schema</a>,
+              <a href="/design/backend.html">Backend architecture</a>, and more.
+            </p>
+          </div>
+        </section>
+
+        <!-- Documentation Pages -->
+        <section id="documentation">
+          <h2>Documentation Pages</h2>
+          <p>Navigate to specific topics for detailed information:</p>
+
+          <div class="nav-grid">
+            <a href="/design/docker.html" class="nav-card">
+              <div class="nav-card-title">
+                <span class="nav-card-icon">🐳</span>
+                Docker & Deployment
+              </div>
+              <p class="nav-card-description">
+                Dockerfile, docker-compose.yaml, networking, volumes, Traefik configuration, and deployment strategies.
+              </p>
+            </a>
+
+            <a href="/design/database.html" class="nav-card">
+              <div class="nav-card-title">
+                <span class="nav-card-icon">🗄️</span>
+                Database Design
+              </div>
+              <p class="nav-card-description">
+                MariaDB schema, tables, relationships, connection pooling, queries, and data validation.
+              </p>
+            </a>
+
+            <a href="/design/backend.html" class="nav-card">
+              <div class="nav-card-title">
+                <span class="nav-card-icon">⚙️</span>
+                Backend Architecture
+              </div>
+              <p class="nav-card-description">
+                Express.js structure, middleware, routes, error handling, and server configuration.
+              </p>
+            </a>
+
+            <a href="/design/auth.html" class="nav-card">
+              <div class="nav-card-title">
+                <span class="nav-card-icon">🔐</span>
+                Authentication & Security
+              </div>
+              <p class="nav-card-description">
+                JWT authentication, password hashing, middleware, role-based access control, and security best practices.
+              </p>
+            </a>
+
+            <a href="/design/api.html" class="nav-card">
+              <div class="nav-card-title">
+                <span class="nav-card-icon">🔌</span>
+                API Reference
+              </div>
+              <p class="nav-card-description">
+                Complete endpoint documentation with request/response examples, status codes, and authentication requirements.
+              </p>
+            </a>
+
+            <a href="/design/frontend.html" class="nav-card">
+              <div class="nav-card-title">
+                <span class="nav-card-icon">🎨</span>
+                Frontend Architecture
+              </div>
+              <p class="nav-card-description">
+                HTML structure, JavaScript architecture, state management, API communication, and UI components.
+              </p>
+            </a>
+
+            <a href="/design/styling.html" class="nav-card">
+              <div class="nav-card-title">
+                <span class="nav-card-icon">💅</span>
+                Styling & UI Design
+              </div>
+              <p class="nav-card-description">
+                CSS architecture, dark theme, responsive design, animations, and component styling.
+              </p>
+            </a>
+
+            <a href="/design/configuration.html" class="nav-card">
+              <div class="nav-card-title">
+                <span class="nav-card-icon">⚡</span>
+                Configuration Files
+              </div>
+              <p class="nav-card-description">
+                Environment variables, .gitignore, .dockerignore, package.json, and configuration management.
+              </p>
+            </a>
+
+            <a href="/design/development.html" class="nav-card">
+              <div class="nav-card-title">
+                <span class="nav-card-icon">🛠️</span>
+                Development Guide
+              </div>
+              <p class="nav-card-description">
+                Local setup, development mode, debugging, testing, code organization, and adding new features.
+              </p>
+            </a>
+
+            <a href="/design/user-guide.html" class="nav-card">
+              <div class="nav-card-title">
+                <span class="nav-card-icon">📖</span>
+                User Guide
+              </div>
+              <p class="nav-card-description">
+                Creating accounts, managing todos, admin panel usage, and troubleshooting common issues.
+              </p>
+            </a>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="doc-footer">
+          <p>Todo List Application v1.0.0 - Design Documentation</p>
+          <p>Built with Node.js, Express, MariaDB, and Docker</p>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Prism.js for Syntax Highlighting -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+
+  <!-- Custom Scripts -->
+  <script src="/design/design-scripts.js"></script>
+</body>
+</html>

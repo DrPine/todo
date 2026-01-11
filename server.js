@@ -29,7 +29,7 @@ const pool = mysql.createPool({
 });
 
 // Authentication Middleware
-const authenticateToken = (req, res, next) => {
+const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
 
@@ -37,12 +37,33 @@ const authenticateToken = (req, res, next) => {
     return res.status(401).json({ error: 'Access token required' });
   }
 
-  jwt.verify(token, JWT_SECRET, (err, user) => {
+  jwt.verify(token, JWT_SECRET, async (err, user) => {
     if (err) {
       return res.status(403).json({ error: 'Invalid or expired token' });
     }
-    req.user = user;
-    next();
+
+    // Verify user still exists in database
+    try {
+      const connection = await pool.getConnection();
+      const [users] = await connection.query(
+        'SELECT id, email, is_admin FROM users WHERE id = ?',
+        [user.id]
+      );
+      connection.release();
+
+      if (users.length === 0) {
+        return res.status(401).json({
+          error: 'User no longer exists. Please log out and log in again.',
+          code: 'USER_NOT_FOUND'
+        });
+      }
+
+      req.user = user;
+      next();
+    } catch (dbError) {
+      console.error('Error verifying user:', dbError);
+      return res.status(500).json({ error: 'Authentication verification failed' });
+    }
   });
 };
 
@@ -63,6 +84,43 @@ const generateToken = (user) => {
   );
 };
 
+// Initialize default admin user on startup
+const initializeAdminUser = async () => {
+  try {
+    const connection = await pool.getConnection();
+    
+    // Check if admin user exists
+    const [adminUsers] = await connection.query(
+      'SELECT id FROM users WHERE is_admin = TRUE LIMIT 1'
+    );
+    
+    if (adminUsers.length === 0) {
+      // No admin exists, create one from environment variables
+      const adminUsername = process.env.DEFAULT_ADMIN_USERNAME || 'admin';
+      const adminPassword = process.env.DEFAULT_ADMIN_PASSWORD || 'Admin@2025Security';
+      const adminEmail = `${adminUsername}@localhost`; // Generate email from username
+      
+      // Hash the password
+      const hashedPassword = await bcrypt.hash(adminPassword, 10);
+      
+      // Create admin user
+      await connection.query(
+        'INSERT INTO users (username, email, password, is_admin) VALUES (?, ?, ?, TRUE)',
+        [adminUsername, adminEmail, hashedPassword]
+      );
+      
+      console.log(`✓ Default admin user created: ${adminUsername}`);
+    } else {
+      console.log('✓ Admin user already exists');
+    }
+    
+    connection.release();
+  } catch (error) {
+    console.error('Error initializing admin user:', error);
+    // Don't crash the server, just log the error
+  }
+};
+
 // ============================================
 // AUTHENTICATION ROUTES
 // ============================================
@@ -70,56 +128,65 @@ const generateToken = (user) => {
 // Register new user
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, username } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    // Validate email format (allow simple usernames like 'admin' for admin user)
-    const emailRegex = /^[a-zA-Z0-9@._\-+]+$/;
-    if (!emailRegex.test(email) || email.length < 3) {
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
       return res.status(400).json({ error: 'Invalid email format' });
     }
 
-    // Validate password strength (NSA-like standards)
-    // At least 12 characters, uppercase, lowercase, number, special char
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[a-zA-Z\d@$!%*?&]{12,}$/;
+    // Extract username from email if not provided
+    let finalUsername = username || email.split('@')[0];
+
+    // Validate username
+    const usernameRegex = /^[a-zA-Z0-9_-]{3,}$/;
+    if (!usernameRegex.test(finalUsername)) {
+      return res.status(400).json({ error: 'Username must be at least 3 characters (alphanumeric, underscore, hyphen)' });
+    }
+
+    // Validate password strength
+    // At least 8 characters, uppercase, lowercase, number, special char
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
     if (!passwordRegex.test(password)) {
       return res.status(400).json({
-        error: 'Password must be at least 12 characters with uppercase, lowercase, number, and special character'
+        error: 'Password must be at least 8 characters with uppercase, lowercase, number, and special character'
       });
     }
 
     const connection = await pool.getConnection();
 
-    // Check if user exists
+    // Check if user exists (by email or username)
     const [existing] = await connection.query(
-      'SELECT id FROM users WHERE email = ?',
-      [email]
+      'SELECT id FROM users WHERE email = ? OR username = ?',
+      [email, finalUsername]
     );
 
     if (existing.length > 0) {
       connection.release();
-      return res.status(409).json({ error: 'Email already registered' });
+      return res.status(409).json({ error: 'Email or username already registered' });
     }
 
     // Hash password with bcrypt (NSA NIST recommendation)
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const [result] = await connection.query(
-      'INSERT INTO users (email, password, is_admin) VALUES (?, ?, FALSE)',
-      [email, hashedPassword]
+      'INSERT INTO users (username, email, password, is_admin) VALUES (?, ?, ?, FALSE)',
+      [finalUsername, email, hashedPassword]
     );
 
     connection.release();
 
-    const token = generateToken({ id: result.insertId, email, is_admin: false });
+    const token = generateToken({ id: result.insertId, email, username: finalUsername, is_admin: false });
 
     res.status(201).json({
       message: 'User registered successfully',
       token,
-      user: { id: result.insertId, email, is_admin: false }
+      user: { id: result.insertId, email, username: finalUsername, is_admin: false }
     });
   } catch (error) {
     console.error('Registration error:', error);
@@ -133,13 +200,14 @@ app.post('/api/auth/login', async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ error: 'Email and password are required' });
+      return res.status(400).json({ error: 'Username/Email and password are required' });
     }
 
     const connection = await pool.getConnection();
+    // Allow login with either email or username
     const [users] = await connection.query(
-      'SELECT id, email, password, is_admin FROM users WHERE email = ?',
-      [email]
+      'SELECT id, username, email, password, is_admin FROM users WHERE email = ? OR username = ?',
+      [email, email]
     );
     connection.release();
 
@@ -159,11 +227,279 @@ app.post('/api/auth/login', async (req, res) => {
     res.json({
       message: 'Login successful',
       token,
-      user: { id: user.id, email: user.email, is_admin: user.is_admin }
+      user: { id: user.id, email: user.email, username: user.username, is_admin: user.is_admin }
     });
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ error: 'Login failed' });
+  }
+});
+
+// ============================================
+// USER PROFILE ROUTES (Protected)
+// ============================================
+
+// Get current user profile
+app.get('/api/user/profile', authenticateToken, async (req, res) => {
+  try {
+    const connection = await pool.getConnection();
+    const [users] = await connection.query(
+      'SELECT id, username, email, is_admin, email_verified, created_at FROM users WHERE id = ?',
+      [req.user.id]
+    );
+    connection.release();
+
+    if (users.length === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.json(users[0]);
+  } catch (error) {
+    console.error('Error fetching profile:', error);
+    res.status(500).json({ error: 'Failed to fetch profile' });
+  }
+});
+
+// Change password
+app.post('/api/user/change-password', authenticateToken, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ error: 'Current and new passwords are required' });
+    }
+
+    // Validate new password strength
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+    if (!passwordRegex.test(newPassword)) {
+      return res.status(400).json({
+        error: 'Password must be at least 8 characters with uppercase, lowercase, number, and special character'
+      });
+    }
+
+    const connection = await pool.getConnection();
+
+    // Get current password hash
+    const [users] = await connection.query(
+      'SELECT password FROM users WHERE id = ?',
+      [req.user.id]
+    );
+
+    if (users.length === 0) {
+      connection.release();
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Verify current password
+    const isPasswordValid = await bcrypt.compare(currentPassword, users[0].password);
+    if (!isPasswordValid) {
+      connection.release();
+      return res.status(401).json({ error: 'Current password is incorrect' });
+    }
+
+    // Hash new password
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Update password
+    await connection.query(
+      'UPDATE users SET password = ? WHERE id = ?',
+      [hashedPassword, req.user.id]
+    );
+    connection.release();
+
+    res.json({ message: 'Password changed successfully' });
+  } catch (error) {
+    console.error('Error changing password:', error);
+    res.status(500).json({ error: 'Failed to change password' });
+  }
+});
+
+// Update account (username, email)
+app.put('/api/user/account', authenticateToken, async (req, res) => {
+  try {
+    const { username, email } = req.body;
+
+    if (!username && !email) {
+      return res.status(400).json({ error: 'At least one field (username or email) is required' });
+    }
+
+    const connection = await pool.getConnection();
+    const updates = [];
+    const values = [];
+
+    // Validate and update username
+    if (username !== undefined) {
+      const usernameRegex = /^[a-zA-Z0-9_-]{3,}$/;
+      if (!usernameRegex.test(username)) {
+        connection.release();
+        return res.status(400).json({ error: 'Username must be at least 3 characters (alphanumeric, underscore, hyphen)' });
+      }
+
+      // Check if username is already taken
+      const [existingUsername] = await connection.query(
+        'SELECT id FROM users WHERE username = ? AND id != ?',
+        [username, req.user.id]
+      );
+
+      if (existingUsername.length > 0) {
+        connection.release();
+        return res.status(409).json({ error: 'Username already taken' });
+      }
+
+      updates.push('username = ?');
+      values.push(username);
+    }
+
+    // Validate and update email
+    if (email !== undefined) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        connection.release();
+        return res.status(400).json({ error: 'Invalid email format' });
+      }
+
+      // Check if email is already taken
+      const [existingEmail] = await connection.query(
+        'SELECT id FROM users WHERE email = ? AND id != ?',
+        [email, req.user.id]
+      );
+
+      if (existingEmail.length > 0) {
+        connection.release();
+        return res.status(409).json({ error: 'Email already taken' });
+      }
+
+      updates.push('email = ?');
+      values.push(email);
+
+      // Reset email verification if email changed
+      updates.push('email_verified = FALSE');
+      updates.push('verification_token = NULL');
+      updates.push('verification_token_expires = NULL');
+    }
+
+    if (updates.length === 0) {
+      connection.release();
+      return res.status(400).json({ error: 'No changes to apply' });
+    }
+
+    values.push(req.user.id);
+    const query = `UPDATE users SET ${updates.join(', ')} WHERE id = ?`;
+
+    await connection.query(query, values);
+
+    // Fetch updated user data
+    const [updatedUsers] = await connection.query(
+      'SELECT id, username, email, is_admin, email_verified FROM users WHERE id = ?',
+      [req.user.id]
+    );
+    connection.release();
+
+    // Generate new token with updated info
+    const newToken = generateToken(updatedUsers[0]);
+
+    res.json({
+      message: 'Account updated successfully',
+      token: newToken,
+      user: updatedUsers[0]
+    });
+  } catch (error) {
+    console.error('Error updating account:', error);
+    res.status(500).json({ error: 'Failed to update account' });
+  }
+});
+
+// Send verification email
+app.post('/api/user/send-verification', authenticateToken, async (req, res) => {
+  try {
+    const connection = await pool.getConnection();
+
+    // Check if already verified
+    const [users] = await connection.query(
+      'SELECT email_verified, email FROM users WHERE id = ?',
+      [req.user.id]
+    );
+
+    if (users.length === 0) {
+      connection.release();
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    if (users[0].email_verified) {
+      connection.release();
+      return res.status(400).json({ error: 'Email already verified' });
+    }
+
+    // Generate verification token
+    const crypto = require('crypto');
+    const verificationToken = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+    await connection.query(
+      'UPDATE users SET verification_token = ?, verification_token_expires = ? WHERE id = ?',
+      [verificationToken, expiresAt, req.user.id]
+    );
+    connection.release();
+
+    // In a real application, send email here
+    // For now, we'll just return the token (in production, this would be sent via email)
+    console.log(`Verification link: http://localhost:${PORT}/verify-email?token=${verificationToken}`);
+
+    res.json({
+      message: 'Verification email sent. Check console for link (in development)',
+      verificationToken: process.env.NODE_ENV === 'development' ? verificationToken : undefined
+    });
+  } catch (error) {
+    console.error('Error sending verification:', error);
+    res.status(500).json({ error: 'Failed to send verification email' });
+  }
+});
+
+// Verify email with token
+app.post('/api/user/verify-email', async (req, res) => {
+  try {
+    const { token } = req.body;
+
+    if (!token) {
+      return res.status(400).json({ error: 'Verification token is required' });
+    }
+
+    const connection = await pool.getConnection();
+
+    const [users] = await connection.query(
+      'SELECT id, email_verified, verification_token_expires FROM users WHERE verification_token = ?',
+      [token]
+    );
+
+    if (users.length === 0) {
+      connection.release();
+      return res.status(404).json({ error: 'Invalid verification token' });
+    }
+
+    const user = users[0];
+
+    if (user.email_verified) {
+      connection.release();
+      return res.status(400).json({ error: 'Email already verified' });
+    }
+
+    // Check if token expired
+    if (new Date() > new Date(user.verification_token_expires)) {
+      connection.release();
+      return res.status(400).json({ error: 'Verification token expired. Please request a new one.' });
+    }
+
+    // Mark email as verified
+    await connection.query(
+      'UPDATE users SET email_verified = TRUE, verification_token = NULL, verification_token_expires = NULL WHERE id = ?',
+      [user.id]
+    );
+    connection.release();
+
+    res.json({ message: 'Email verified successfully' });
+  } catch (error) {
+    console.error('Error verifying email:', error);
+    res.status(500).json({ error: 'Failed to verify email' });
   }
 });
 
@@ -211,7 +547,7 @@ app.get('/api/todos/:id', authenticateToken, async (req, res) => {
 // Create new todo
 app.post('/api/todos', authenticateToken, async (req, res) => {
   try {
-    const { title, description } = req.body;
+    const { title, description, due_date } = req.body;
 
     if (!title) {
       return res.status(400).json({ error: 'Title is required' });
@@ -219,8 +555,8 @@ app.post('/api/todos', authenticateToken, async (req, res) => {
 
     const connection = await pool.getConnection();
     const [result] = await connection.query(
-      'INSERT INTO todos (user_id, title, description) VALUES (?, ?, ?)',
-      [req.user.id, title, description || null]
+      'INSERT INTO todos (user_id, title, description, due_date) VALUES (?, ?, ?, ?)',
+      [req.user.id, title, description || null, due_date || null]
     );
     connection.release();
 
@@ -229,6 +565,7 @@ app.post('/api/todos', authenticateToken, async (req, res) => {
       user_id: req.user.id,
       title,
       description: description || null,
+      due_date: due_date || null,
       completed: false,
       created_at: new Date()
     });
@@ -242,7 +579,7 @@ app.post('/api/todos', authenticateToken, async (req, res) => {
 app.put('/api/todos/:id', authenticateToken, async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, description, completed } = req.body;
+    const { title, description, completed, due_date } = req.body;
 
     const connection = await pool.getConnection();
 
@@ -271,6 +608,10 @@ app.put('/api/todos/:id', authenticateToken, async (req, res) => {
     if (completed !== undefined) {
       updates.push('completed = ?');
       values.push(completed);
+    }
+    if (due_date !== undefined) {
+      updates.push('due_date = ?');
+      values.push(due_date);
     }
 
     if (updates.length === 0) {
@@ -362,7 +703,7 @@ app.get('/api/admin/users/:id', authenticateToken, adminOnly, async (req, res) =
 // Create user (admin only)
 app.post('/api/admin/users', authenticateToken, adminOnly, async (req, res) => {
   try {
-    const { email, password, is_admin } = req.body;
+    const { email, password, is_admin, username } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required' });
@@ -373,36 +714,46 @@ app.post('/api/admin/users', authenticateToken, adminOnly, async (req, res) => {
       return res.status(400).json({ error: 'Invalid email format' });
     }
 
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[a-zA-Z\d@$!%*?&]{12,}$/;
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
     if (!passwordRegex.test(password)) {
       return res.status(400).json({
-        error: 'Password must be at least 12 characters with uppercase, lowercase, number, and special character'
+        error: 'Password must be at least 8 characters with uppercase, lowercase, number, and special character'
       });
+    }
+
+    // Derive username from email if not provided
+    let finalUsername = username || email.split('@')[0];
+
+    // Validate username like in register route
+    const usernameRegex = /^[a-zA-Z0-9_-]{3,}$/;
+    if (!usernameRegex.test(finalUsername)) {
+      return res.status(400).json({ error: 'Username must be at least 3 characters (alphanumeric, underscore, hyphen)' });
     }
 
     const connection = await pool.getConnection();
 
     const [existing] = await connection.query(
-      'SELECT id FROM users WHERE email = ?',
-      [email]
+      'SELECT id FROM users WHERE email = ? OR username = ?',
+      [email, finalUsername]
     );
 
     if (existing.length > 0) {
       connection.release();
-      return res.status(409).json({ error: 'Email already registered' });
+      return res.status(409).json({ error: 'Email or username already registered' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const [result] = await connection.query(
-      'INSERT INTO users (email, password, is_admin) VALUES (?, ?, ?)',
-      [email, hashedPassword, is_admin || false]
+      'INSERT INTO users (username, email, password, is_admin) VALUES (?, ?, ?, ?)',
+      [finalUsername, email, hashedPassword, is_admin || false]
     );
 
     connection.release();
 
     res.status(201).json({
       id: result.insertId,
+      username: finalUsername,
       email,
       is_admin: is_admin || false,
       message: 'User created successfully'
@@ -503,10 +854,10 @@ app.post('/api/admin/users/:id/reset-password', authenticateToken, adminOnly, as
       return res.status(400).json({ error: 'New password is required' });
     }
 
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[a-zA-Z\d@$!%*?&]{12,}$/;
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
     if (!passwordRegex.test(password)) {
       return res.status(400).json({
-        error: 'Password must be at least 12 characters with uppercase, lowercase, number, and special character'
+        error: 'Password must be at least 8 characters with uppercase, lowercase, number, and special character'
       });
     }
 
@@ -564,20 +915,27 @@ app.post('/api/admin/users/:id/toggle-admin', authenticateToken, adminOnly, asyn
 });
 
 // ============================================
-// HEALTH CHECK
+// HEALTH CHECK & VERSION
 // ============================================
 
 app.get('/health', (req, res) => {
   res.json({ status: 'OK' });
 });
 
+app.get('/api/version', (req, res) => {
+  res.json({ version: process.env.VERSION || '1.0.0' });
+});
+
 // ============================================
 // SERVER START
 // ============================================
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log(`Server running on port ${PORT}`);
   console.log(`Database: ${process.env.DB_NAME} @ ${process.env.DB_HOST}`);
+  
+  // Initialize admin user if it doesn't exist
+  await initializeAdminUser();
 });
 
 process.on('SIGTERM', async () => {
