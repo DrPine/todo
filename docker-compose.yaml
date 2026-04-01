@@ -3,8 +3,8 @@ services:
     image: mariadb:11.2
     container_name: mariadb_container
     restart: always
-    ports:
-      - "3306:3306"
+    # ports:
+    #   - "3306:3306"
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_USER: ${DB_USER}
@@ -26,8 +26,6 @@ services:
     build: .
     image: node_todo_app:latest
     container_name: node_todo_app
-    ports:
-      - "${PORT}:3000"
     environment:
       NODE_ENV: ${NODE_ENV}
       DB_HOST: mariadb
